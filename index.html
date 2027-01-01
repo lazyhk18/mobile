@@ -1,564 +1,813 @@
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>個人桌面 · Mobile Ver</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Noto Sans TC -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            bgBase: '#0b0f17',
-            cardBg: '#111827',
-            cardInner: '#0d1320',
-            cardBorder: '#1f2937',
-            amberAccent: '#f5b433',
-            emeraldAccent: '#34d399',
-          },
-          fontFamily: {
-            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
-          },
-        },
-      },
-    };
-  </script>
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="手機資訊站">
+  <title>手機資訊站</title>
   <style>
-    * {
-      -webkit-tap-highlight-color: transparent;
-      box-sizing: border-box;
-    }
-
-    body {
-      background-color: #06090f;
-      color: #f8fafc;
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      margin: 0;
-      min-height: 100vh;
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background-color: #0b0e14;
+      color: #f3f4f6;
+      font-family: -apple-system, "PingFang HK", "Helvetica Neue", Helvetica, Arial, sans-serif;
       overflow-x: hidden;
     }
-
-    /* 手機尺寸外框：桌面版置中顯示如 iPhone，手機版 100% 滿版 */
-    .dashboard-shell {
-      background-color: #0b0f17;
-      min-height: 100vh;
+    #app-wrapper {
       width: 100%;
-    }
-
-    @media (min-width: 480px) {
-      .desktop-wrapper {
-        padding: 24px 0;
-        display: flex;
-        justify-content: center;
-        align-items: flex-start;
-        min-height: 100vh;
-      }
-      .dashboard-shell {
-        max-width: 412px;
-        min-height: calc(100vh - 48px);
-        border-radius: 36px;
-        border: 1px solid #1f2937;
-        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75);
-        overflow: hidden;
-      }
-    }
-
-    /* 隱藏橫向捲軸但保留觸控滑動 */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    /* 小寶巡邏中天空背景與動畫 */
-    .cat-sky {
-      background: linear-gradient(180deg, #1d3557 0%, #3b6998 52%, #6da4c9 100%);
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px 14px 28px;
       position: relative;
+      transition: transform 2s ease-in-out;
+    }
+    .clearfix:after { content: ""; display: table; clear: both; }
+    .top-bar { font-size: 13px; color: #9ca3af; margin-bottom: 8px; }
+    .top-bar .greeting { color: #fbbf24; font-weight: 600; }
+    .top-bar .update-time { float: right; font-size: 11px; color: #6b7280; }
+    #err-banner {
+      display: none;
+      font-size: 11px;
+      color: #fca5a5;
+      background: rgba(239,68,68,0.18);
+      border: 1px solid rgba(239,68,68,0.4);
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 10px;
+    }
+    .card {
+      background-color: rgba(255,255,255,0.055);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .card-title { font-size: 12px; font-weight: 700; color: #fbbf24; margin-bottom: 6px; }
+
+    .clock-card { padding: 14px; }
+    .time-main { font-size: 64px; font-weight: 700; line-height: 0.95; letter-spacing: -2px; color: #ffffff; }
+    .time-sec { font-size: 22px; color: #9ca3af; margin-left: 6px; font-weight: 600; }
+    .date-line { font-size: 15px; font-weight: 600; color: #e5e7eb; margin-top: 8px; }
+    .lunar-line { font-size: 13px; color: #93c5fd; margin-top: 3px; }
+    .world-clocks {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .wc-grid { display: flex; gap: 8px; }
+    .wc-item {
+      flex: 1;
+      background-color: rgba(255,255,255,0.05);
+      border-radius: 10px;
+      padding: 7px 8px;
+      text-align: center;
+    }
+    .wc-city { font-size: 10px; color: #9ca3af; }
+    .wc-time { font-size: 14px; font-weight: 700; color: #ffffff; margin-top: 2px; }
+
+    .weather-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+    .weather-left { display: flex; align-items: center; gap: 10px; }
+    .weather-temp { font-size: 40px; font-weight: 700; color: #ffffff; line-height: 1; }
+    .weather-status { font-size: 16px; font-weight: 700; color: #fbbf24; }
+    .weather-meta { font-size: 11px; color: #9ca3af; margin-top: 2px; }
+    .weather-stats { text-align: right; font-size: 11px; color: #9ca3af; line-height: 1.5; }
+    .weather-stats span { color: #f3f4f6; font-weight: 600; }
+    .hourly-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-bottom: 10px; }
+    .hourly-item {
+      text-align: center;
+      padding: 6px 2px;
+      border-radius: 8px;
+      background-color: rgba(255,255,255,0.04);
+    }
+    .hr-time { font-size: 10px; color: #d1d5db; font-weight: 600; }
+    .hr-cond { font-size: 9.5px; color: #fbbf24; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hr-temp { font-size: 12px; font-weight: 700; color: #ffffff; margin-top: 2px; }
+    .hr-rain { font-size: 9.5px; color: #60a5fa; }
+    .forecast-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .forecast-item {
+      text-align: center;
+      background-color: rgba(255,255,255,0.035);
+      border-radius: 9px;
+      padding: 6px 4px;
+    }
+    .fc-day { font-size: 11px; color: #d1d5db; font-weight: 600; }
+    .fc-cond { font-size: 10px; color: #60a5fa; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fc-temp { font-size: 13px; font-weight: 700; color: #f3f4f6; margin-top: 2px; }
+    .fc-min { font-size: 10px; color: #9ca3af; }
+
+    .audio-card { padding: 12px 14px; }
+    .audio-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .audio-status { font-size: 12.5px; color: #93c5fd; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .audio-controls { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .audio-btn {
+      background-color: rgba(255,255,255,0.1);
+      color: #f3f4f6;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px;
+      font-size: 11px;
+      padding: 8px 4px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .audio-btn.active { background-color: #f59e0b; color: #0b0e14; font-weight: 700; border-color: #f59e0b; }
+
+    .cat-card {
+      position: relative;
+      height: 136px;
       overflow: hidden;
+      background: linear-gradient(180deg, #1e3a68 0%, #3b6ea5 55%, #8ecae6 100%);
+      border: 1px solid rgba(255,255,255,0.16);
+      cursor: pointer;
     }
+    .cat-hud { position: relative; z-index: 3; font-size: 12px; color: #f8fafc; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,0.45); }
+    .cat-mood {
+      float: right;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #fef9c3;
+      background-color: rgba(15,23,42,0.38);
+      padding: 2px 8px;
+      border-radius: 9px;
+    }
+    #pixel-cat-canvas {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .cat-tip { position: absolute; z-index: 3; right: 12px; bottom: 5px; font-size: 10px; color: rgba(255,255,255,0.86); text-shadow: 0 1px 2px rgba(0,0,0,0.45); }
 
-    @keyframes floatCloud {
-      0% { transform: translateX(120%); opacity: 0.75; }
-      100% { transform: translateX(-140%); opacity: 0.75; }
-    }
-    .cloud-1 { animation: floatCloud 18s linear infinite; }
-    .cloud-2 { animation: floatCloud 26s linear infinite; animation-delay: -9s; }
-    .cloud-3 { animation: floatCloud 22s linear infinite; animation-delay: -4s; }
+    .news-header { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .news-title { font-size: 13px; font-weight: 700; color: #fbbf24; }
+    .news-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+    .news-tab { font-size: 10.5px; padding: 3px 8px; border-radius: 8px; background-color: rgba(255,255,255,0.08); color: #d1d5db; cursor: pointer; }
+    .news-tab.active { background-color: #f59e0b; color: #0b0e14; font-weight: 700; }
+    .news-list { list-style: none; }
+    .news-list li { font-size: 12px; line-height: 1.45; color: #e5e7eb; padding: 5px 0; border-bottom: 1px dashed rgba(255,255,255,0.07); }
+    .news-list li:last-child { border-bottom: none; }
+    .news-time { font-size: 10.5px; color: #9ca3af; margin-right: 6px; }
 
-    @keyframes twinkle {
-      0%, 100% { opacity: 0.3; transform: scale(0.9); }
-      50% { opacity: 1; transform: scale(1.2); }
-    }
-    .star { animation: twinkle 3s ease-in-out infinite; }
+    .ars-row { font-size: 12px; color: #e5e7eb; line-height: 1.75; display: flex; justify-content: space-between; gap: 8px; }
+    .ars-label { color: #fbbf24; font-weight: 700; margin-right: 6px; }
+    .ars-meta { font-size: 11px; color: #9ca3af; white-space: nowrap; }
 
-    /* 貓咪 5 種動作動畫 */
-    @keyframes catStretchFly {
-      0%, 100% { transform: translate(0, 0) rotate(-6deg); }
-      50% { transform: translate(8px, -10px) rotate(4deg); }
-    }
-    @keyframes catPatrol {
-      0%, 100% { transform: translateX(-28px) scaleX(1); }
-      48% { transform: translateX(28px) scaleX(1); }
-      50% { transform: translateX(28px) scaleX(-1); }
-      98% { transform: translateX(-28px) scaleX(-1); }
-    }
-    @keyframes catSleep {
-      0%, 100% { transform: scale(1) translateY(6px); }
-      50% { transform: scale(1.04) translateY(4px); }
-    }
-    @keyframes catChase {
-      0% { transform: translate(-20px, 6px) rotate(-8deg); }
-      25% { transform: translate(18px, -6px) rotate(8deg); }
-      50% { transform: translate(24px, 4px) rotate(-4deg); }
-      75% { transform: translate(-10px, -8px) rotate(6deg); }
-      100% { transform: translate(-20px, 6px) rotate(-8deg); }
-    }
-    @keyframes catLick {
-      0%, 100% { transform: rotate(0deg) translateY(2px); }
-      50% { transform: rotate(-6deg) translateY(0px); }
-    }
+    .finance-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .finance-col-right { border-left: 1px solid rgba(255,255,255,0.08); padding-left: 10px; }
+    .fx-rate-main { font-size: 15px; font-weight: 700; color: #34d399; margin-bottom: 2px; }
+    .btc-rate-main { font-size: 15px; font-weight: 700; color: #fbbf24; margin-bottom: 2px; }
+    .fx-sub { font-size: 10.5px; color: #9ca3af; }
 
-    .anim-stretch { animation: catStretchFly 2.8s ease-in-out infinite; }
-    .anim-patrol { animation: catPatrol 5s ease-in-out infinite; }
-    .anim-sleep { animation: catSleep 3.2s ease-in-out infinite; }
-    .anim-chase { animation: catChase 2.1s ease-in-out infinite; }
-    .anim-lick { animation: catLick 1.4s ease-in-out infinite; }
-
-    /* 光點動畫（追光點模式專用） */
-    @keyframes laserDot {
-      0% { transform: translate(34px, 14px); }
-      25% { transform: translate(-24px, -12px); }
-      50% { transform: translate(18px, -16px); }
-      75% { transform: translate(-30px, 10px); }
-      100% { transform: translate(34px, 14px); }
-    }
-    .laser-active {
-      animation: laserDot 2.1s ease-in-out infinite;
-    }
-
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
-    }
+    .tip-text { font-size: 10px; color: #6b7280; text-align: center; margin-top: 4px; }
+    #night-overlay { position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.22); pointer-events: none; display: none; z-index: 999; }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
 </head>
 <body>
-  <div class="desktop-wrapper">
-    <main class="dashboard-shell px-4 py-5 flex flex-col gap-3.5">
+  <div id="night-overlay"></div>
+  <audio id="radio-player" preload="none"></audio>
 
-      <!-- 1. 頂部問候語 & 更新時間 -->
-      <header class="flex items-center justify-between gap-2 px-1">
-        <div class="flex items-center gap-1.5 min-w-0">
-          <span id="greeting-text" class="text-amberAccent font-semibold text-base tracking-tight truncate">晚安</span>
-          <span class="text-slate-400 text-sm truncate">· 祝你今日好心情</span>
+  <div id="app-wrapper">
+    <div id="err-banner"></div>
+
+    <div class="top-bar clearfix">
+      <span class="greeting" id="greeting">晚安</span> · 祝你今日好心情
+      <span class="update-time" id="last-sync">更新中...</span>
+    </div>
+
+    <div class="card clock-card">
+      <div>
+        <span class="time-main" id="time-main">--:--</span><span class="time-sec" id="time-sec">--</span>
+      </div>
+      <div class="date-line" id="date-line">載入中...</div>
+      <div class="lunar-line" id="lunar-line"></div>
+      <div class="world-clocks">
+        <div class="wc-grid">
+          <div class="wc-item"><div class="wc-city">香港 HKG</div><div class="wc-time" id="wc-hkg">--:--</div></div>
+          <div class="wc-item"><div class="wc-city">多倫多 YYZ</div><div class="wc-time" id="wc-yyz">--:--</div></div>
+          <div class="wc-item"><div class="wc-city">倫敦 LHR</div><div class="wc-time" id="wc-lhr">--:--</div></div>
         </div>
-        <div class="text-xs text-slate-400 whitespace-nowrap tabular-nums shrink-0">
-          最後更新 <span id="last-updated">22:06</span>
-        </div>
-      </header>
+      </div>
+    </div>
 
-      <!-- 2. 主時鐘 & 今日日期 / 農曆 / 世界時鐘 -->
-      <section class="bg-cardBg border border-cardBorder rounded-3xl p-4 flex flex-col gap-3">
-        <!-- 主時間（連秒數） -->
-        <div class="flex items-baseline gap-1.5 leading-none">
-          <span id="main-clock" class="text-[58px] font-bold tracking-tight text-white tabular-nums">22:06</span>
-          <span id="main-seconds" class="text-2xl font-medium text-slate-400 tabular-nums">00</span>
-        </div>
-
-        <!-- 日期、星期幾、農曆／24節氣（替代月曆） -->
-        <div class="flex flex-col gap-0.5">
-          <div id="today-date" class="text-[15px] font-medium text-slate-100">
-            2027年1月1日 · 星期五
-          </div>
-          <div id="lunar-date" class="text-sm text-sky-400 font-medium">
-            農曆 十一月廿四
-          </div>
-        </div>
-
-        <!-- 分隔線 -->
-        <div class="h-px bg-cardBorder my-0.5"></div>
-
-        <!-- 3. 世界時鐘（橫向三欄，清晰不重疊） -->
-        <div class="grid grid-cols-3 gap-2">
-          <div class="bg-cardInner rounded-2xl px-2.5 py-2 flex flex-col items-center">
-            <span class="text-[11px] text-slate-400">香港 HKG</span>
-            <span id="clock-hkg" class="text-base font-semibold text-white tabular-nums mt-0.5">22:06</span>
-          </div>
-          <div class="bg-cardInner rounded-2xl px-2.5 py-2 flex flex-col items-center">
-            <span class="text-[11px] text-slate-400">多倫多 YYZ</span>
-            <span id="clock-yyz" class="text-base font-semibold text-white tabular-nums mt-0.5">09:06</span>
-          </div>
-          <div class="bg-cardInner rounded-2xl px-2.5 py-2 flex flex-col items-center">
-            <span class="text-[11px] text-slate-400">倫敦 LHR</span>
-            <span id="clock-lhr" class="text-base font-semibold text-white tabular-nums mt-0.5">14:06</span>
+    <div class="card">
+      <div class="weather-top">
+        <div class="weather-left">
+          <div class="weather-temp" id="w-temp">--°</div>
+          <div>
+            <div class="weather-status" id="w-status">讀取天氣中...</div>
+            <div class="weather-meta">九龍城區 · 今日 <span id="w-minmax">--° / --°</span></div>
           </div>
         </div>
-      </section>
-
-      <!-- 4. 天氣卡片（九龍城區 + 今日高低溫 + 逐小時 + 未來三日天氣，無日出日落） -->
-      <section class="bg-cardBg border border-cardBorder rounded-3xl p-4 flex flex-col gap-3.5">
-        <!-- 今日即時天氣與溫度 -->
-        <div class="flex items-start justify-between gap-2">
-          <div class="flex items-center gap-3">
-            <span class="text-[50px] font-bold text-white leading-none tabular-nums">15°</span>
-            <div class="flex flex-col gap-0.5">
-              <span class="text-base font-semibold text-amberAccent leading-tight">大致天晴</span>
-              <span class="text-xs text-slate-300">香港九龍城區</span>
-              <span class="text-xs text-slate-400 mt-0.5">今日 <span class="text-slate-200 font-medium">14° / 17°</span></span>
-            </div>
-          </div>
-
-          <!-- 體感、濕度、降雨、UV -->
-          <div class="text-right text-[11px] leading-relaxed text-slate-400 shrink-0 tabular-nums">
-            <div>體感 <span class="text-slate-200 font-medium">12°</span> · 濕度 <span class="text-slate-200 font-medium">51%</span></div>
-            <div>降雨 <span class="text-sky-400 font-medium">18%</span> · UV <span class="text-slate-200 font-medium">1.8</span></div>
-          </div>
+        <div class="weather-stats">
+          體感 <span id="w-feel">--°</span> · 濕度 <span id="w-hum">--%</span><br>
+          降雨 <span id="w-rain">--%</span> · UV <span id="w-uv">--</span>
         </div>
+      </div>
+      <div class="hourly-grid" id="w-hourly">
+        <div class="hourly-item"><div class="hr-time">--:--</div><div class="hr-temp">--°</div></div>
+      </div>
+      <div class="forecast-grid" id="w-forecast">
+        <div class="forecast-item"><div class="fc-day">今日</div><div class="fc-temp">--°</div></div>
+      </div>
+    </div>
 
-        <!-- 逐小時天氣預報（22:00 - 13:00） -->
-        <div class="grid grid-cols-6 gap-1.5 text-center">
-          <div class="bg-cardInner border border-slate-800/80 rounded-2xl py-2 px-1 flex flex-col items-center gap-0.5">
-            <span class="text-[10px] text-slate-400 tabular-nums">22:00</span>
-            <span class="text-[10px] text-amberAccent leading-tight mt-0.5">天晴</span>
-            <span class="text-xs font-semibold text-white tabular-nums mt-0.5">15°</span>
-            <span class="text-[10px] text-sky-400 tabular-nums">0%</span>
-          </div>
-          <div class="bg-cardInner border border-slate-800/80 rounded-2xl py-2 px-1 flex flex-col items-center gap-0.5">
-            <span class="text-[10px] text-slate-400 tabular-nums">01:00</span>
-            <span class="text-[10px] text-sky-300 leading-tight mt-0.5">多雲</span>
-            <span class="text-xs font-semibold text-white tabular-nums mt-0.5">14°</span>
-            <span class="text-[10px] text-sky-400 tabular-nums">0%</span>
-          </div>
-          <div class="bg-cardInner border border-slate-800/80 rounded-2xl py-2 px-1 flex flex-col items-center gap-0.5">
-            <span class="text-[10px] text-slate-400 tabular-nums">04:00</span>
-            <span class="text-[10px] text-sky-300 leading-tight mt-0.5">多雲</span>
-            <span class="text-xs font-semibold text-white tabular-nums mt-0.5">13°</span>
-            <span class="text-[10px] text-sky-400 tabular-nums">0%</span>
-          </div>
-          <div class="bg-cardInner border border-slate-800/80 rounded-2xl py-2 px-1 flex flex-col items-center gap-0.5">
-            <span class="text-[10px] text-slate-400 tabular-nums">07:00</span>
-            <span class="text-[10px] text-sky-300 leading-tight mt-0.5">多雲</span>
-            <span class="text-xs font-semibold text-white tabular-nums mt-0.5">12°</span>
-            <span class="text-[10px] text-sky-400 tabular-nums">2%</span>
-          </div>
-          <div class="bg-cardInner border border-slate-800/80 rounded-2xl py-2 px-1 flex flex-col items-center gap-0.5">
-            <span class="text-[10px] text-slate-400 tabular-nums">10:00</span>
-            <span class="text-[10px] text-sky-300 leading-tight mt-0.5">多雲</span>
-            <span class="text-xs font-semibold text-white tabular-nums mt-0.5">14°</span>
-            <span class="text-[10px] text-sky-400 tabular-nums">1%</span>
-          </div>
-          <div class="bg-cardInner border border-slate-800/80 rounded-2xl py-2 px-1 flex flex-col items-center gap-0.5">
-            <span class="text-[10px] text-slate-400 tabular-nums">13:00</span>
-            <span class="text-[10px] text-sky-300 leading-tight mt-0.5">多雲</span>
-            <span class="text-xs font-semibold text-white tabular-nums mt-0.5">17°</span>
-            <span class="text-[10px] text-sky-400 tabular-nums">0%</span>
-          </div>
+    <div class="card audio-card">
+      <div class="audio-header">
+        <div class="card-title" style="margin-bottom:0;">音樂與收音機</div>
+        <div class="audio-status" id="audio-status">點播：已停止</div>
+      </div>
+      <div class="audio-controls">
+        <button type="button" class="audio-btn" id="btn-pop">歐美流行</button>
+        <button type="button" class="audio-btn" id="btn-cpop">華語流行</button>
+        <button type="button" class="audio-btn" id="btn-rthk1">RTHK 1</button>
+        <button type="button" class="audio-btn" id="btn-rthk2">RTHK 2</button>
+        <button type="button" class="audio-btn" id="btn-stop">停</button>
+      </div>
+    </div>
+
+    <div class="card cat-card" id="cat-box" title="撳一下轉動作">
+      <div class="cat-hud clearfix">
+        <span>小寶巡邏中</span>
+        <span class="cat-mood" id="cat-mood">伸懶腰飛</span>
+      </div>
+      <canvas id="pixel-cat-canvas" width="560" height="136"></canvas>
+      <div class="cat-tip">撳小寶轉動作</div>
+    </div>
+
+    <div class="card">
+      <div class="news-header">
+        <div class="news-title">即時新聞 · 香港電台</div>
+        <div class="news-tabs" id="news-tabs">
+          <span class="news-tab active" data-cat="local">本地</span>
+          <span class="news-tab" data-cat="china">大中華</span>
+          <span class="news-tab" data-cat="world">國際</span>
+          <span class="news-tab" data-cat="finance">財經</span>
         </div>
+      </div>
+      <ul class="news-list" id="news-list"><li class="news-time">讀取新聞中...</li></ul>
+    </div>
 
-        <!-- 分隔線 -->
-        <div class="h-px bg-cardBorder"></div>
+    <div class="card">
+      <div class="card-title">Arsenal 阿仙奴</div>
+      <div class="ars-row"><span><span class="ars-label">上一場</span>富咸 1–2 阿仙奴 (英超)</span><span class="ars-meta">12/31</span></div>
+      <div class="ars-row"><span><span class="ars-label">最近</span>水晶宮 1–1 阿仙奴 (英超)</span><span class="ars-meta">12/28</span></div>
+      <div class="ars-row"><span><span class="ars-label">下一場</span>阿仙奴 vs 葉士域治 (英超)</span><span class="ars-meta">01/02 23:00</span></div>
+    </div>
 
-        <!-- 未來三日天氣（週六、週日、週一） -->
-        <div class="flex flex-col gap-2">
-          <div class="flex items-center justify-between px-0.5">
-            <span class="text-xs font-medium text-slate-400">未來三日天氣</span>
-            <span class="text-[11px] text-slate-500">最高 / 最低</span>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2">
-            <!-- Day 1: 週六 -->
-            <div class="bg-cardInner border border-slate-800/80 rounded-2xl p-2.5 flex flex-col items-center gap-1">
-              <span class="text-xs font-medium text-slate-300">週六</span>
-              <svg class="w-7 h-7 text-sky-300 my-0.5" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M6.5 19h11a4.5 4.5 0 0 0 .9-8.91A6 6 0 0 0 6.84 8.2 4 4 0 0 0 6.5 19Z"/>
-              </svg>
-              <span class="text-[11px] text-sky-400">多雲</span>
-              <div class="text-sm font-semibold tabular-nums mt-0.5">
-                <span class="text-white">18°</span>
-                <span class="text-slate-500 text-xs mx-0.5">/</span>
-                <span class="text-slate-400 text-xs">12°</span>
-              </div>
-            </div>
-
-            <!-- Day 2: 週日 -->
-            <div class="bg-cardInner border border-slate-800/80 rounded-2xl p-2.5 flex flex-col items-center gap-1">
-              <span class="text-xs font-medium text-slate-300">週日</span>
-              <svg class="w-7 h-7 text-sky-300 my-0.5" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M6.5 19h11a4.5 4.5 0 0 0 .9-8.91A6 6 0 0 0 6.84 8.2 4 4 0 0 0 6.5 19Z"/>
-              </svg>
-              <span class="text-[11px] text-sky-400">多雲</span>
-              <div class="text-sm font-semibold tabular-nums mt-0.5">
-                <span class="text-white">18°</span>
-                <span class="text-slate-500 text-xs mx-0.5">/</span>
-                <span class="text-slate-400 text-xs">10°</span>
-              </div>
-            </div>
-
-            <!-- Day 3: 週一 -->
-            <div class="bg-cardInner border border-slate-800/80 rounded-2xl p-2.5 flex flex-col items-center gap-1">
-              <span class="text-xs font-medium text-slate-300">週一</span>
-              <svg class="w-7 h-7 text-amberAccent my-0.5" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0-4a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0V4a1 1 0 0 1 1-1Zm0 16a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0v-1a1 1 0 0 1 1-1Zm9-7a1 1 0 0 1-1 1h-1a1 1 0 1 1 0-2h1a1 1 0 0 1 1 1ZM5 12a1 1 0 0 1-1 1H3a1 1 0 1 1 0-2h1a1 1 0 0 1 1 1Zm13.36-5.64a1 1 0 0 1 0 1.41l-.7.71a1 1 0 1 1-1.42-1.42l.71-.7a1 1 0 0 1 1.41 0ZM7.76 16.24a1 1 0 0 1 0 1.41l-.71.71a1 1 0 1 1-1.41-1.41l.7-.71a1 1 0 0 1 1.42 0Zm10.6 1.41a1 1 0 0 1-1.41 0l-.71-.7a1 1 0 1 1 1.42-1.42l.7.71a1 1 0 0 1 0 1.41ZM7.76 7.76a1 1 0 0 1-1.42 0l-.7-.7a1 1 0 1 1 1.41-1.42l.71.71a1 1 0 0 1 0 1.41Z"/>
-              </svg>
-              <span class="text-[11px] text-amberAccent">大致天晴</span>
-              <div class="text-sm font-semibold tabular-nums mt-0.5">
-                <span class="text-white">19°</span>
-                <span class="text-slate-500 text-xs mx-0.5">/</span>
-                <span class="text-slate-400 text-xs">13°</span>
-              </div>
-            </div>
-          </div>
+    <div class="card">
+      <div class="finance-grid">
+        <div>
+          <div class="card-title">匯率 · JPY → HKD</div>
+          <div class="fx-rate-main" id="fx-main">100 JPY = -- HKD</div>
+          <div class="fx-sub" id="fx-sub">1,000 JPY ≈ -- HKD</div>
         </div>
-      </section>
-
-      <!-- 5. 小寶巡邏中（互動貓咪卡片） -->
-      <section class="cat-sky border border-sky-400/25 rounded-3xl p-4 h-[156px] flex flex-col justify-between select-none cursor-pointer" id="cat-card" role="button" tabindex="0" aria-label="撳小寶轉動作">
-        <!-- 星星裝飾 -->
-        <div class="star w-1 h-1 bg-white rounded-full absolute top-5 left-1/3"></div>
-        <div class="star w-1.5 h-1.5 bg-white/80 rounded-full absolute top-9 right-1/4" style="animation-delay: 1s;"></div>
-        <div class="star w-1 h-1 bg-white/90 rounded-full absolute top-14 left-12" style="animation-delay: 2s;"></div>
-
-        <!-- 漂浮白雲 -->
-        <svg class="cloud-1 absolute top-10 w-16 h-8 text-white/30" viewBox="0 0 64 32" fill="currentColor">
-          <path d="M16 28h34a10 10 0 0 0 1-19.9A13 13 0 0 0 26 5a9 9 0 0 0-10 23Z"/>
-        </svg>
-        <svg class="cloud-2 absolute bottom-4 w-20 h-10 text-white/25" viewBox="0 0 64 32" fill="currentColor">
-          <path d="M16 28h34a10 10 0 0 0 1-19.9A13 13 0 0 0 26 5a9 9 0 0 0-10 23Z"/>
-        </svg>
-        <svg class="cloud-3 absolute top-6 w-12 h-6 text-white/20" viewBox="0 0 64 32" fill="currentColor">
-          <path d="M16 28h34a10 10 0 0 0 1-19.9A13 13 0 0 0 26 5a9 9 0 0 0-10 23Z"/>
-        </svg>
-
-        <!-- 頂部標題與狀態膠囊 -->
-        <div class="relative z-10 flex items-center justify-between">
-          <span class="text-white font-semibold text-[15px] drop-shadow-sm">小寶巡邏中</span>
-          <span id="cat-status-pill" class="bg-slate-900/55 backdrop-blur-sm text-white text-xs font-medium px-2.5 py-1 rounded-full border border-white/15">
-            伸懶腰飛
-          </span>
+        <div class="finance-col-right">
+          <div class="card-title">Bitcoin · BTC (30s)</div>
+          <div class="btc-rate-main" id="btc-main">$--,---</div>
+          <div class="fx-sub" id="btc-sub">HK$--,---,---</div>
         </div>
+      </div>
+    </div>
 
-        <!-- 中央可愛貓咪動畫區 -->
-        <div class="relative z-10 flex-1 flex items-center justify-center">
-          <!-- 光點（追光點模式顯示） -->
-          <div id="laser-dot" class="hidden laser-active absolute w-2.5 h-2.5 rounded-full bg-rose-400 shadow-[0_0_10px_#fb7185]"></div>
-
-          <!-- 貓咪角色 -->
-          <div id="cat-sprite" class="anim-stretch flex items-center justify-center">
-            <span class="text-5xl drop-shadow-md" role="img" aria-label="小寶">🐈</span>
-            <span id="cat-zzz" class="hidden text-white font-bold text-sm -mt-6 ml-1 drop-shadow">Zzz</span>
-          </div>
-        </div>
-
-        <!-- 右下角提示文字 -->
-        <div class="relative z-10 flex justify-end">
-          <span class="text-[11px] font-medium text-white/90 bg-slate-900/35 px-2.5 py-0.5 rounded-full backdrop-blur-sm">
-            撳小寶轉動作
-          </span>
-        </div>
-      </section>
-
-      <!-- 6. Arsenal 阿仙奴賽程卡片 -->
-      <section class="bg-cardBg border border-cardBorder rounded-3xl p-4 flex flex-col gap-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-amberAccent font-semibold text-[15px]">Arsenal 阿仙奴</h2>
-          <span class="text-[11px] text-slate-400">英超賽程</span>
-        </div>
-
-        <div class="flex flex-col gap-2 text-sm">
-          <!-- 上一場 -->
-          <div class="bg-cardInner border border-slate-800/80 rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="text-[11px] font-medium text-amberAccent shrink-0">上一場</span>
-              <span class="text-slate-100 truncate">富咸 <span class="font-bold text-emeraldAccent tabular-nums">1–2</span> 阿仙奴</span>
-            </div>
-            <span class="text-xs text-slate-400 tabular-nums shrink-0">12/31</span>
-          </div>
-
-          <!-- 最近 -->
-          <div class="bg-cardInner border border-slate-800/80 rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="text-[11px] font-medium text-amberAccent shrink-0">最近　</span>
-              <span class="text-slate-100 truncate">水晶宮 <span class="font-bold text-slate-200 tabular-nums">1–1</span> 阿仙奴</span>
-            </div>
-            <span class="text-xs text-slate-400 tabular-nums shrink-0">12/28</span>
-          </div>
-
-          <!-- 下一場 -->
-          <div class="bg-cardInner border border-slate-800/80 rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="text-[11px] font-medium text-amberAccent shrink-0">下一場</span>
-              <span class="text-slate-100 truncate">阿仙奴 vs 賓福特</span>
-            </div>
-            <span class="text-xs text-slate-400 tabular-nums shrink-0">01/02 23:00</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- 7. 底部雙欄財經卡片（匯率 + Bitcoin） -->
-      <section class="grid grid-cols-2 gap-3 pb-2">
-        <!-- 左：JPY → HKD -->
-        <div class="bg-cardBg border border-cardBorder rounded-3xl p-4 flex flex-col justify-between gap-2">
-          <div class="text-xs font-medium text-amberAccent leading-snug">
-            匯率 · JPY → HKD
-          </div>
-          <div class="flex flex-col gap-0.5">
-            <div class="text-[11px] text-slate-400">100 JPY =</div>
-            <div class="text-2xl font-bold text-emeraldAccent tabular-nums leading-tight">
-              4.82 <span class="text-sm font-semibold">HKD</span>
-            </div>
-          </div>
-          <div class="text-[11px] text-slate-400 tabular-nums">
-            1,000 JPY ≈ 48.2 HKD
-          </div>
-        </div>
-
-        <!-- 右：Bitcoin -->
-        <div class="bg-cardBg border border-cardBorder rounded-3xl p-4 flex flex-col justify-between gap-2">
-          <div class="text-xs font-medium text-amberAccent leading-snug">
-            Bitcoin · BTC (30s)
-          </div>
-          <div class="flex flex-col gap-0.5">
-            <div class="text-2xl font-bold text-amberAccent tabular-nums leading-tight">
-              $49,495
-            </div>
-          </div>
-          <div class="text-[11px] text-slate-400 tabular-nums">
-            HK$388,200
-          </div>
-        </div>
-      </section>
-
-    </main>
+    <div class="tip-text">23:00–07:00 自動調暗 · 防燒印位移已啟用</div>
   </div>
 
   <script>
-    /**
-     * 更新主時鐘、問候語、日期與世界時鐘
-     */
-    function updateClocks() {
-      const now = new Date();
-
-      const formatTime = (timeZone, showSeconds = false) => {
-        const opts = {
-          timeZone,
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: false,
-        };
-        if (showSeconds) opts.second = '2-digit';
-        return new Intl.DateTimeFormat('en-GB', opts).format(now);
+    window.onerror = function (msg, url, line) {
+      var b = document.getElementById('err-banner');
+      if (b) { b.style.display = 'block'; b.textContent = 'JS Error (L' + line + '): ' + msg; }
+    };
+    (function () {
+      var WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+      var WEEK_SHORT = ['日', '一', '二', '三', '四', '五', '六'];
+      var SOLAR_TERMS = [
+        { m: 1, d: 5, name: '小寒' }, { m: 1, d: 20, name: '大寒' },
+        { m: 2, d: 4, name: '立春' }, { m: 2, d: 18, name: '雨水' },
+        { m: 3, d: 5, name: '驚蟄' }, { m: 3, d: 20, name: '春分' },
+        { m: 4, d: 4, name: '清明' }, { m: 4, d: 20, name: '穀雨' },
+        { m: 5, d: 5, name: '立夏' }, { m: 5, d: 21, name: '小滿' },
+        { m: 6, d: 5, name: '芒種' }, { m: 6, d: 21, name: '夏至' },
+        { m: 7, d: 7, name: '小暑' }, { m: 7, d: 22, name: '大暑' },
+        { m: 8, d: 7, name: '立秋' }, { m: 8, d: 23, name: '處暑' },
+        { m: 9, d: 7, name: '白露' }, { m: 9, d: 23, name: '秋分' },
+        { m: 10, d: 8, name: '寒露' }, { m: 10, d: 23, name: '霜降' },
+        { m: 11, d: 7, name: '立冬' }, { m: 11, d: 22, name: '小雪' },
+        { m: 12, d: 7, name: '大雪' }, { m: 12, d: 21, name: '冬至' }
+      ];
+      var NEWS_FEEDS = {
+        local:   'https://rthk.hk/rthk/news/rss/c_expressnews_clocal.xml',
+        china:   'https://rthk.hk/rthk/news/rss/c_expressnews_greaterchina.xml',
+        world:   'https://rthk.hk/rthk/news/rss/c_expressnews_cinternational.xml',
+        finance: 'https://rthk.hk/rthk/news/rss/c_expressnews_cfinance.xml'
       };
+      var currentCat = 'local', lastDateStr = '';
+      var newsCache = {};
 
-      // 香港時間
-      const hkgFull = formatTime('Asia/Hong_Kong', true);
-      const [hh, mm, ss] = hkgFull.split(':');
-
-      document.getElementById('main-clock').textContent = `${hh}:${mm}`;
-      document.getElementById('main-seconds').textContent = ss;
-      document.getElementById('last-updated').textContent = `${hh}:${mm}`;
-
-      // 動態問候語
-      const hourNum = parseInt(hh, 10);
-      const greetingEl = document.getElementById('greeting-text');
-      if (hourNum >= 5 && hourNum < 12) {
-        greetingEl.textContent = '早安';
-      } else if (hourNum >= 12 && hourNum < 18) {
-        greetingEl.textContent = '午安';
-      } else {
-        greetingEl.textContent = '晚安';
+      function pad2(n) { return (n < 10 ? '0' : '') + n; }
+      function fmtNum(n) {
+        var s = String(Math.round(n));
+        return s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
       }
-
-      // 世界時鐘
-      document.getElementById('clock-hkg').textContent = formatTime('Asia/Hong_Kong');
-      document.getElementById('clock-yyz').textContent = formatTime('America/Toronto');
-      document.getElementById('clock-lhr').textContent = formatTime('Europe/London');
-
-      // 公曆日期 + 星期幾
-      const dateFormatter = new Intl.DateTimeFormat('zh-HK', {
-        timeZone: 'Asia/Hong_Kong',
-        year: 'numeric',
-        month: 'numeric',
-        day: 'numeric',
-        weekday: 'long',
-      });
-      const parts = dateFormatter.formatToParts(now);
-      const getPart = (type) => (parts.find((p) => p.type === type) || {}).value || '';
-      const year = getPart('year');
-      const month = getPart('month');
-      const day = getPart('day');
-      const weekday = getPart('weekday');
-
-      document.getElementById('today-date').textContent = `${year}年${month}月${day}日 · ${weekday}`;
-
-      // 農曆日期顯示（預設 2027-01-01 為農曆 十一月廿四）
-      const lunarEl = document.getElementById('lunar-date');
-      if (year === '2027' && month === '1' && day === '1') {
-        lunarEl.textContent = '農曆 十一月廿四';
-      } else {
+      function cleanHeadline(title) {
+        if (!title) return '';
+        return String(title).replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/^\s+|\s+$/g, '').replace(/\s+/g, ' ');
+      }
+      function getSolarTermLabel(now) {
+        var m = now.getMonth() + 1, d = now.getDate();
+        for (var i = 0; i < SOLAR_TERMS.length; i++) {
+          if (SOLAR_TERMS[i].m === m && Math.abs(SOLAR_TERMS[i].d - d) <= 1) {
+            return ' · 節氣：' + SOLAR_TERMS[i].name;
+          }
+        }
+        return '';
+      }
+      function loadCachedNews(cat) {
         try {
-          const lunarStr = new Intl.DateTimeFormat('zh-Hant-HK-u-ca-chinese', {
-            timeZone: 'Asia/Hong_Kong',
-            month: 'long',
-            day: 'numeric',
-          }).format(now);
-          lunarEl.textContent = `農曆 ${lunarStr}`;
-        } catch (err) {
-          lunarEl.textContent = '農曆 十一月廿四';
-        }
+          if (window.localStorage) {
+            var raw = localStorage.getItem('ipad_info_news_rthk_v2_' + cat);
+            if (raw) {
+              var parsed = JSON.parse(raw);
+              if (parsed && parsed.length) return parsed;
+            }
+          }
+        } catch (e) {}
+        return newsCache[cat] || [];
       }
-    }
-
-    /**
-     * 小寶巡邏中 5 種互動動作切換
-     */
-    const catStates = [
-      { label: '伸懶腰飛', animClass: 'anim-stretch', laser: false, zzz: false },
-      { label: '巡邏中', animClass: 'anim-patrol', laser: false, zzz: false },
-      { label: '瞓覺中', animClass: 'anim-sleep', laser: false, zzz: true },
-      { label: '追光點', animClass: 'anim-chase', laser: true, zzz: false },
-      { label: '舔手手', animClass: 'anim-lick', laser: false, zzz: false },
-    ];
-    let currentCatIndex = 0;
-
-    function cycleCatAction() {
-      currentCatIndex = (currentCatIndex + 1) % catStates.length;
-      const state = catStates[currentCatIndex];
-
-      document.getElementById('cat-status-pill').textContent = state.label;
-
-      const sprite = document.getElementById('cat-sprite');
-      sprite.className = `${state.animClass} flex items-center justify-center`;
-
-      const laserDot = document.getElementById('laser-dot');
-      laserDot.classList.toggle('hidden', !state.laser);
-
-      const zzz = document.getElementById('cat-zzz');
-      zzz.classList.toggle('hidden', !state.zzz);
-    }
-
-    // 初始化事件與計時器
-    document.addEventListener('DOMContentLoaded', () => {
-      updateClocks();
-      setInterval(updateClocks, 1000);
-
-      const catCard = document.getElementById('cat-card');
-      catCard.addEventListener('click', cycleCatAction);
-      catCard.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          cycleCatAction();
+      function saveCachedNews(cat, items) {
+        newsCache[cat] = items;
+        try {
+          if (window.localStorage) {
+            localStorage.setItem('ipad_info_news_rthk_v2_' + cat, JSON.stringify(items.slice(0, 12)));
+          }
+        } catch (e) {}
+      }
+      function getTzTime(now, tz, fallbackOffsetHours) {
+        try {
+          if (window.Intl && Intl.DateTimeFormat) {
+            var parts = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(now);
+            var hh = '', mm = '';
+            for (var i = 0; i < parts.length; i++) {
+              if (parts[i].type === 'hour') hh = parts[i].value;
+              if (parts[i].type === 'minute') mm = parts[i].value;
+            }
+            if (hh !== '' && mm !== '') return pad2(parseInt(hh, 10) % 24) + ':' + mm;
+          }
+        } catch (e) {}
+        var shifted = new Date(now.getTime() + fallbackOffsetHours * 3600000);
+        return pad2(shifted.getUTCHours()) + ':' + pad2(shifted.getUTCMinutes());
+      }
+      function updateDate(now) {
+        try {
+          document.getElementById('date-line').innerHTML = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日 · ' + WEEKDAYS[now.getDay()];
+          var term = getSolarTermLabel(now);
+          if (window.Intl && Intl.DateTimeFormat) {
+            var lunar = new Intl.DateTimeFormat('zh-Hant-HK-u-ca-chinese', { month: 'long', day: 'numeric' }).format(now);
+            document.getElementById('lunar-line').innerHTML = '農曆 ' + lunar + term;
+          } else {
+            document.getElementById('lunar-line').innerHTML = term ? term.replace(' · ', '') : '';
+          }
+        } catch (e) { document.getElementById('lunar-line').innerHTML = ''; }
+      }
+      function updateClock() {
+        try {
+          var now = new Date(), h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+          document.getElementById('time-main').innerHTML = pad2(h) + ':' + pad2(m);
+          document.getElementById('time-sec').innerHTML = pad2(s);
+          document.getElementById('wc-hkg').innerHTML = getTzTime(now, 'Asia/Hong_Kong', 8);
+          document.getElementById('wc-yyz').innerHTML = getTzTime(now, 'America/Toronto', -5);
+          document.getElementById('wc-lhr').innerHTML = getTzTime(now, 'Europe/London', 0);
+          var greet = (h >= 5 && h < 12) ? '早安' : (h >= 12 && h < 18) ? '午安' : (h >= 18 && h < 23) ? '晚安' : '夜深了';
+          document.getElementById('greeting').innerHTML = greet;
+          document.getElementById('night-overlay').style.display = (h >= 23 || h < 7) ? 'block' : 'none';
+          var dateKey = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
+          if (dateKey !== lastDateStr) { lastDateStr = dateKey; updateDate(now); }
+        } catch (e) {}
+      }
+      function getWeatherText(code) {
+        if (code === 0) return '晴朗';
+        if (code === 1 || code === 2) return '大致天晴';
+        if (code === 3) return '多雲';
+        if (code >= 45 && code <= 48) return '有霧';
+        if (code >= 51 && code <= 57) return '毛毛雨';
+        if (code >= 61 && code <= 67) return '有雨';
+        if (code >= 80 && code <= 82) return '驟雨';
+        if (code >= 95) return '雷暴';
+        return '陰天';
+      }
+      function formatIsoTime(isoStr) { return (!isoStr || isoStr.indexOf('T') === -1) ? '--:--' : isoStr.split('T')[1].substring(0, 5); }
+      function getText(url, cb, errCb, timeoutMs) {
+        try {
+          var xhr = new XMLHttpRequest(), done = false;
+          xhr.open('GET', url, true);
+          var timer = setTimeout(function () {
+            if (!done) { done = true; try { xhr.abort(); } catch (e) {} if (errCb) errCb(new Error('Timeout')); }
+          }, timeoutMs || 9000);
+          xhr.onreadystatechange = function () {
+            if (xhr.readyState === 4 && !done) {
+              done = true; clearTimeout(timer);
+              if (xhr.status === 200) cb(xhr.responseText);
+              else if (errCb) errCb(new Error('HTTP ' + xhr.status));
+            }
+          };
+          xhr.send();
+        } catch (e) { if (errCb) errCb(e); }
+      }
+      function getJson(url, cb, errCb, timeoutMs) {
+        getText(url, function (txt) {
+          try { cb(JSON.parse(txt)); } catch (e) { if (errCb) errCb(e); }
+        }, errCb, timeoutMs);
+      }
+      function getJsonp(url, cb, errCb, timeoutMs) {
+        var cbName = '__jp_' + (new Date().getTime()) + '_' + Math.floor(Math.random() * 100000);
+        var sep = url.indexOf('?') === -1 ? '?' : '&';
+        var script = document.createElement('script');
+        var done = false;
+        var timer = setTimeout(function () {
+          if (!done) { cleanup(); if (errCb) errCb(new Error('JSONP Timeout')); }
+        }, timeoutMs || 5500);
+        function cleanup() {
+          done = true;
+          clearTimeout(timer);
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+          if (script && script.parentNode) script.parentNode.removeChild(script);
         }
-      });
-    });
+        window[cbName] = function (data) { if (!done) { cleanup(); cb(data); } };
+        script.onerror = function () { if (!done) { cleanup(); if (errCb) errCb(new Error('JSONP Error')); } };
+        script.src = url + sep + 'callback=' + cbName;
+        document.body.appendChild(script);
+      }
+      function parseXmlItems(xmlText) {
+        var items = [];
+        try {
+          var doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+          var nodes = doc.getElementsByTagName('item');
+          for (var i = 0; i < nodes.length && i < 6; i++) {
+            var titleNode = nodes[i].getElementsByTagName('title')[0];
+            var dateNode = nodes[i].getElementsByTagName('pubDate')[0];
+            var rawTitle = titleNode ? (titleNode.textContent || (titleNode.firstChild && titleNode.firstChild.nodeValue) || '') : '';
+            var title = cleanHeadline(rawTitle);
+            var pubDate = dateNode && dateNode.textContent ? dateNode.textContent : '';
+            if (title) items.push({ title: title, pubDate: pubDate });
+          }
+        } catch (e) {}
+        return items;
+      }
+      function fetchWeather() {
+        var url = 'https://api.open-meteo.com/v1/forecast?latitude=22.3282&longitude=114.1915&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max&timezone=Asia%2FHong_Kong&forecast_days=4';
+        getJson(url, function (data) {
+          var c = data.current, d = data.daily, hData = data.hourly;
+          document.getElementById('w-temp').innerHTML = Math.round(c.temperature_2m) + '°';
+          document.getElementById('w-status').innerHTML = getWeatherText(c.weather_code);
+          document.getElementById('w-feel').innerHTML = Math.round(c.apparent_temperature) + '°';
+          document.getElementById('w-hum').innerHTML = c.relative_humidity_2m + '%';
+          document.getElementById('w-rain').innerHTML = (d.precipitation_probability_max[0] || 0) + '%';
+          document.getElementById('w-uv').innerHTML = d.uv_index_max[0] !== undefined ? Number(d.uv_index_max[0]).toFixed(1) : '--';
+          document.getElementById('w-minmax').innerHTML = Math.round(d.temperature_2m_min[0]) + '° / ' + Math.round(d.temperature_2m_max[0]) + '°';
+          var nowPrefix = c.time ? c.time.substring(0, 13) : '', startIdx = 0;
+          if (hData && hData.time && nowPrefix) {
+            for (var k = 0; k < hData.time.length; k++) { if (hData.time[k].substring(0, 13) >= nowPrefix) { startIdx = k; break; } }
+            var hrHtml = '', shown = 0;
+            for (var idx = startIdx; idx < hData.time.length && shown < 6; idx += 3) {
+              hrHtml += '<div class="hourly-item"><div class="hr-time">' + formatIsoTime(hData.time[idx]) + '</div><div class="hr-cond">' + getWeatherText(hData.weather_code[idx]) + '</div><div class="hr-temp">' + Math.round(hData.temperature_2m[idx]) + '°</div><div class="hr-rain">' + (hData.precipitation_probability[idx] || 0) + '%</div></div>';
+              shown++;
+            }
+            document.getElementById('w-hourly').innerHTML = hrHtml;
+          }
+          var fcHtml = '';
+          for (var i = 0; i < 4; i++) {
+            var dp = d.time[i].split('-'), dt = new Date(parseInt(dp[0], 10), parseInt(dp[1], 10) - 1, parseInt(dp[2], 10));
+            fcHtml += '<div class="forecast-item"><div class="fc-day">' + ((i === 0) ? '今日' : '週' + WEEK_SHORT[dt.getDay()]) + '</div><div class="fc-cond">' + getWeatherText(d.weather_code[i]) + '</div><div class="fc-temp">' + Math.round(d.temperature_2m_max[i]) + '°</div><div class="fc-min">' + Math.round(d.temperature_2m_min[i]) + '°</div></div>';
+          }
+          document.getElementById('w-forecast').innerHTML = fcHtml;
+          var now = new Date();
+          document.getElementById('last-sync').innerHTML = '最後更新 ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+        }, function () { document.getElementById('w-status').innerHTML = '天氣讀取失敗'; });
+      }
+      function fetchFx() {
+        getJson('https://open.er-api.com/v6/latest/JPY', function (data) {
+          var hkdPerJpy = data.rates && data.rates.HKD;
+          if (hkdPerJpy) {
+            document.getElementById('fx-main').innerHTML = '100 JPY = ' + (hkdPerJpy * 100).toFixed(2) + ' HKD';
+            document.getElementById('fx-sub').innerHTML = '1,000 JPY ≈ ' + (hkdPerJpy * 1000).toFixed(1) + ' HKD';
+          }
+        });
+      }
+      function fetchBtc() {
+        getJson('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,hkd', function (data) {
+          var btc = data && data.bitcoin;
+          if (btc) {
+            if (btc.usd) document.getElementById('btc-main').innerHTML = '$' + fmtNum(btc.usd);
+            if (btc.hkd) document.getElementById('btc-sub').innerHTML = 'HK$' + fmtNum(btc.hkd);
+          }
+        });
+      }
+      function renderNewsItems(cat, items, allowCacheFallback) {
+        var listEl = document.getElementById('news-list');
+        if (!items || items.length === 0) {
+          if (allowCacheFallback) {
+            var cached = loadCachedNews(cat);
+            if (cached.length > 0) items = cached;
+          }
+          if (!items || items.length === 0) {
+            if (cat === currentCat) listEl.innerHTML = '<li>暫無即時新聞（稍後自動重試）</li>';
+            return;
+          }
+        } else {
+          saveCachedNews(cat, items);
+        }
+        if (cat !== currentCat) return;
+        var html = '', count = Math.min(items.length, 5);
+        for (var i = 0; i < count; i++) {
+          var item = items[i], timeStr = '';
+          if (item.pubDate) {
+            var d = new Date(item.pubDate);
+            if (!isNaN(d.getTime())) timeStr = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+            else if (item.pubDate.length >= 16) timeStr = item.pubDate.substring(11, 16);
+          }
+          html += '<li><span class="news-time">' + timeStr + '</span>' + cleanHeadline(item.title) + '</li>';
+        }
+        listEl.innerHTML = html;
+      }
+      function fetchNewsFromProxies(cat, feedUrl) {
+        var sources = [
+          { type: 'jsonp', url: 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feedUrl) },
+          { type: 'text',  url: 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(feedUrl) },
+          { type: 'allorigins', url: 'https://api.allorigins.win/get?url=' + encodeURIComponent(feedUrl) },
+          { type: 'text',  url: 'https://corsproxy.io/?' + encodeURIComponent(feedUrl) }
+        ];
+        var idx = 0, settled = false;
+        function nextSource() {
+          if (settled) return;
+          if (idx >= sources.length) { settled = true; renderNewsItems(cat, [], true); return; }
+          var s = sources[idx++];
+          if (s.type === 'jsonp') {
+            getJsonp(s.url, function (data) {
+              if (data && data.status === 'ok' && data.items && data.items.length > 0 && !settled) {
+                var out = [];
+                for (var i = 0; i < data.items.length && i < 6; i++) out.push({ title: data.items[i].title, pubDate: data.items[i].pubDate });
+                settled = true; renderNewsItems(cat, out, false);
+              } else nextSource();
+            }, nextSource, 5000);
+          } else if (s.type === 'allorigins') {
+            getJson(s.url, function (data) {
+              var items = (data && data.contents) ? parseXmlItems(data.contents) : [];
+              if (items.length > 0 && !settled) { settled = true; renderNewsItems(cat, items, false); }
+              else nextSource();
+            }, nextSource, 4500);
+          } else {
+            getText(s.url, function (xmlText) {
+              var items = parseXmlItems(xmlText);
+              if (items.length > 0 && !settled) { settled = true; renderNewsItems(cat, items, false); }
+              else nextSource();
+            }, nextSource, 4500);
+          }
+        }
+        nextSource();
+      }
+      function fetchNews(cat) {
+        var listEl = document.getElementById('news-list');
+        var cached = loadCachedNews(cat);
+        if (cached.length > 0) renderNewsItems(cat, cached, false);
+        else listEl.innerHTML = '<li>讀取港台新聞中...</li>';
+        var feedUrl = NEWS_FEEDS[cat] || NEWS_FEEDS.local;
+        getJson('./news.json?_=' + (new Date().getTime()), function (data) {
+          var items = data && data.categories && data.categories[cat];
+          if (items && items.length > 0) renderNewsItems(cat, items, false);
+          else fetchNewsFromProxies(cat, feedUrl);
+        }, function () { fetchNewsFromProxies(cat, feedUrl); }, 4500);
+      }
+      var tabs = document.getElementById('news-tabs').getElementsByTagName('span');
+      for (var t = 0; t < tabs.length; t++) {
+        tabs[t].onclick = function () {
+          var cat = this.getAttribute('data-cat'); if (cat === currentCat) return; currentCat = cat;
+          for (var j = 0; j < tabs.length; j++) tabs[j].className = (tabs[j] === this) ? 'news-tab active' : 'news-tab';
+          fetchNews(currentCat);
+        };
+      }
+      function pixelShift() {
+        try {
+          var x = Math.floor(Math.random() * 7) - 3, y = Math.floor(Math.random() * 7) - 3, el = document.getElementById('app-wrapper');
+          el.style.webkitTransform = 'translate(' + x + 'px, ' + y + 'px)';
+          el.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
+        } catch (e) {}
+      }
+
+      // 直接移植自 iPad 版：歐美流行 / 華語流行 / RTHK 1 / RTHK 2
+      var audioEl = document.getElementById('radio-player');
+      var audioStatus = document.getElementById('audio-status');
+      var btnPop = document.getElementById('btn-pop');
+      var btnCpop = document.getElementById('btn-cpop');
+      var btnRthk1 = document.getElementById('btn-rthk1');
+      var btnRthk2 = document.getElementById('btn-rthk2');
+      var btnStop = document.getElementById('btn-stop');
+      var currentStreamKey = '';
+      var retriedStream = false;
+      var hlsInstance = null;
+      var AUDIO_STREAMS = {
+        pop:   { name: '歐美流行', url: 'https://streams.ilovemusic.de/iloveradio1.mp3' },
+        cpop:  { name: '華語流行', url: 'https://antares.dribbcast.com/proxy/cpop?mp=/s' },
+        rthk1: { name: 'RTHK 1', url: 'https://rthkaudio1-lh.akamaihd.net/i/radio1_1@355864/master.m3u8' },
+        rthk2: { name: 'RTHK 2', url: 'https://rthkaudio2-lh.akamaihd.net/i/radio2_1@355865/master.m3u8' }
+      };
+      function destroyHls() {
+        if (hlsInstance) { try { hlsInstance.destroy(); } catch (e) {} hlsInstance = null; }
+      }
+      function isHlsUrl(url) { return /\.m3u8(\?|$)/i.test(url || ''); }
+      function setAudioState(key) {
+        currentStreamKey = key;
+        btnPop.className = 'audio-btn' + (key === 'pop' ? ' active' : '');
+        btnCpop.className = 'audio-btn' + (key === 'cpop' ? ' active' : '');
+        btnRthk1.className = 'audio-btn' + (key === 'rthk1' ? ' active' : '');
+        btnRthk2.className = 'audio-btn' + (key === 'rthk2' ? ' active' : '');
+      }
+      function playStream(key) {
+        var s = AUDIO_STREAMS[key];
+        if (!s || !audioEl) return;
+        retriedStream = false;
+        destroyHls();
+        try {
+          audioEl.pause();
+          audioEl.removeAttribute('src');
+          audioEl.load();
+          audioStatus.innerHTML = '連線中：' + s.name;
+          setAudioState(key);
+          var nativeHls = audioEl.canPlayType('application/vnd.apple.mpegurl') !== '';
+          if (isHlsUrl(s.url) && !nativeHls && window.Hls && Hls.isSupported()) {
+            hlsInstance = new Hls({ enableWorker: true });
+            hlsInstance.loadSource(s.url);
+            hlsInstance.attachMedia(audioEl);
+            hlsInstance.on(Hls.Events.MANIFEST_PARSED, function () {
+              var p = audioEl.play();
+              if (p && p.catch) p.catch(function () { audioStatus.innerHTML = s.name + ' 未能播放'; });
+            });
+            hlsInstance.on(Hls.Events.ERROR, function (ev, data) {
+              if (data && data.fatal) audioStatus.innerHTML = s.name + ' 未能載入';
+            });
+            return;
+          }
+          audioEl.src = s.url;
+          var p = audioEl.play();
+          if (p && p.catch) p.catch(function () { audioStatus.innerHTML = s.name + ' 未能播放'; });
+        } catch (e) { audioStatus.innerHTML = '播放失敗'; }
+      }
+      btnPop.onclick = function () { playStream('pop'); };
+      btnCpop.onclick = function () { playStream('cpop'); };
+      btnRthk1.onclick = function () { playStream('rthk1'); };
+      btnRthk2.onclick = function () { playStream('rthk2'); };
+      btnStop.onclick = function () {
+        retriedStream = false;
+        destroyHls();
+        try { audioEl.pause(); audioEl.removeAttribute('src'); audioEl.load(); } catch (e) {}
+        setAudioState('');
+        audioStatus.innerHTML = '點播：已停止';
+      };
+      if (audioEl) {
+        audioEl.onplaying = function () {
+          var label = (currentStreamKey && AUDIO_STREAMS[currentStreamKey]) ? AUDIO_STREAMS[currentStreamKey].name : '串流';
+          audioStatus.innerHTML = '播放：' + label;
+        };
+        audioEl.onerror = function () {
+          if (hlsInstance) return;
+          var s = currentStreamKey && AUDIO_STREAMS[currentStreamKey];
+          var label = s ? s.name : '串流';
+          if (s && !retriedStream) {
+            retriedStream = true;
+            try { audioEl.load(); var p = audioEl.play(); if (p && p.catch) p.catch(function () {}); return; } catch (e) {}
+          }
+          audioStatus.innerHTML = label + ' 未能載入';
+        };
+      }
+
+      // 小寶巡邏中（SIUBO.png + 柔和雲朵背景）
+      var pxCanvas = document.getElementById('pixel-cat-canvas');
+      var pxCtx = pxCanvas ? pxCanvas.getContext('2d') : null;
+      var spriteImg = new Image();
+      var spriteReady = false;
+      spriteImg.onload = function () { spriteReady = true; };
+      spriteImg.src = './SIUBO.png';
+
+      var catX = 24, catDir = 1, modeIdx = 0, tick = 0;
+      var MODES = [
+        { label: '伸懶腰飛', frame: 0, speed: 0.45 },
+        { label: '御風滑翔', frame: 1, speed: 0    },
+        { label: '雲端巡邏', frame: 2, speed: 1.35 },
+        { label: '跳躍飛翔', frame: 3, speed: 1.75 },
+        { label: '浮雲小憩', frame: 4, speed: 0    }
+      ];
+      var clouds = [
+        { x: 32,  y: 28, w: 108, h: 24, speed: 0.72, alpha: 0.34, phase: 0.2 },
+        { x: 195, y: 70, w: 92,  h: 20, speed: 1.05, alpha: 0.28, phase: 1.7 },
+        { x: 345, y: 38, w: 80,  h: 18, speed: 0.58, alpha: 0.24, phase: 3.1 },
+        { x: 455, y: 90, w: 124, h: 26, speed: 1.25, alpha: 0.38, phase: 4.5 }
+      ];
+      var stars = [
+        { x: 60, y: 26, r: 1.5 }, { x: 155, y: 42, r: 1.2 }, { x: 270, y: 24, r: 1.6 },
+        { x: 365, y: 36, r: 1.1 }, { x: 470, y: 28, r: 1.4 }
+      ];
+
+      function updateModeLabel() {
+        var m = MODES[modeIdx % MODES.length];
+        document.getElementById('cat-mood').innerHTML = m.label;
+      }
+      document.getElementById('cat-box').onclick = function () { modeIdx++; updateModeLabel(); };
+
+      function drawCloud(c, offsetY) {
+        var y = c.y + offsetY;
+        var grad = pxCtx.createLinearGradient(0, y - c.h * 0.6, 0, y + c.h);
+        grad.addColorStop(0, 'rgba(255,255,255,' + c.alpha + ')');
+        grad.addColorStop(1, 'rgba(219,234,254,' + (c.alpha * 0.35).toFixed(2) + ')');
+        pxCtx.fillStyle = grad;
+        pxCtx.beginPath();
+        pxCtx.arc(c.x + c.w * 0.22, y + c.h * 0.55, c.h * 0.55, 0, Math.PI * 2);
+        pxCtx.arc(c.x + c.w * 0.42, y + c.h * 0.32, c.h * 0.78, 0, Math.PI * 2);
+        pxCtx.arc(c.x + c.w * 0.65, y + c.h * 0.42, c.h * 0.66, 0, Math.PI * 2);
+        pxCtx.arc(c.x + c.w * 0.84, y + c.h * 0.60, c.h * 0.46, 0, Math.PI * 2);
+        pxCtx.fill();
+      }
+
+      function drawSpriteCat() {
+        try {
+          if (!pxCtx || !pxCanvas) return;
+          var W = pxCanvas.width, H = pxCanvas.height;
+          pxCtx.clearRect(0, 0, W, H);
+          var skyGrad = pxCtx.createLinearGradient(0, 0, 0, H);
+          skyGrad.addColorStop(0, '#1e3a68');
+          skyGrad.addColorStop(0.55, '#3b6ea5');
+          skyGrad.addColorStop(1, '#8ecae6');
+          pxCtx.fillStyle = skyGrad;
+          pxCtx.fillRect(0, 0, W, H);
+
+          for (var s = 0; s < stars.length; s++) {
+            var st = stars[s];
+            var twinkle = 0.22 + 0.45 * Math.abs(Math.sin(tick * 0.05 + s));
+            pxCtx.fillStyle = 'rgba(255,255,255,' + twinkle.toFixed(2) + ')';
+            pxCtx.beginPath();
+            pxCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+            pxCtx.fill();
+          }
+          for (var i = 0; i < clouds.length; i++) {
+            var c = clouds[i];
+            c.x -= c.speed;
+            if (c.x + c.w + 30 < 0) c.x = W + 24;
+            drawCloud(c, Math.sin(tick * 0.03 + c.phase) * 2.5);
+          }
+          if (!spriteReady) {
+            pxCtx.fillStyle = 'rgba(255,255,255,0.85)';
+            pxCtx.font = '13px -apple-system, sans-serif';
+            pxCtx.fillText('載入中：./SIUBO.png', 18, 72);
+            tick++;
+            return;
+          }
+          var m = MODES[modeIdx % MODES.length];
+          var frames = 5, fw = spriteImg.width / frames, fh = spriteImg.height;
+          var drawH = 114, drawW = (fw / fh) * drawH, maxX = W - drawW - 14;
+          if (m.speed > 0) {
+            catX += catDir * m.speed;
+            if (catX >= maxX) { catX = maxX; catDir = -1; }
+            if (catX <= 14) { catX = 14; catDir = 1; }
+          }
+          var flyY = 10 + Math.sin(tick * 0.09) * 4 + ((m.frame === 3) ? (-Math.abs(Math.sin(tick * 0.14)) * 4) : 0);
+          pxCtx.save();
+          if (catDir === -1) {
+            pxCtx.translate(catX + drawW, flyY);
+            pxCtx.scale(-1, 1);
+            pxCtx.drawImage(spriteImg, m.frame * fw, 0, fw, fh, 0, 0, drawW, drawH);
+          } else {
+            pxCtx.drawImage(spriteImg, m.frame * fw, 0, fw, fh, catX, flyY, drawW, drawH);
+          }
+          pxCtx.restore();
+          tick++;
+        } catch (e) {}
+      }
+
+      updateModeLabel();
+      updateClock(); fetchWeather(); fetchFx(); fetchBtc(); fetchNews(currentCat);
+      setInterval(updateClock, 1000);
+      setInterval(drawSpriteCat, 50);
+      setInterval(fetchBtc, 30000);
+      setInterval(function () { fetchWeather(); fetchFx(); fetchNews(currentCat); }, 1800000);
+      setInterval(pixelShift, 120000);
+    })();
   </script>
 </body>
 </html>
+```[cite: 5]
+
+### 移植要點
+* 音樂與收音機按鈕（歐美流行、華語流行、RTHK 1、RTHK 2、停）、`hls.js` 支援同串流重試邏輯已完整搬過嚟[cite: 5]。
+* 保留你之前指定嘅精簡結構：冇地鐵、冇巴士、冇月曆、冇日出日落，改為直接顯示日期／星期／農曆（附節氣提示）、今日高低溫同未來三日預報[cite: 5]。
+* 放喺 `lazyhk18/mobile` repo 時，記得同目錄都要有 `./SIUBO.png`（同埋可選 `./news.json`）[cite: 3, 5]。
