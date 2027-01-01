@@ -606,7 +606,7 @@
         } catch (e) {}
       }
 
-      // 直接移植自 iPad 版：歐美流行 / 華語流行 / RTHK 1 / RTHK 2
+      // 音樂與收音機：歐美流行 / 華語流行 / RTHK 1 / RTHK 2
       var audioEl = document.getElementById('radio-player');
       var audioStatus = document.getElementById('audio-status');
       var btnPop = document.getElementById('btn-pop');
@@ -692,7 +692,7 @@
         };
       }
 
-      // 小寶巡邏中（SIUBO.png + 柔和雲朵背景）
+      // 小寶巡邏中（SIUBO.png 原始比例 + 柔和雲朵背景）
       var pxCanvas = document.getElementById('pixel-cat-canvas');
       var pxCtx = pxCanvas ? pxCanvas.getContext('2d') : null;
       var spriteImg = new Image();
@@ -774,13 +774,19 @@
           }
           var m = MODES[modeIdx % MODES.length];
           var frames = 5, fw = spriteImg.width / frames, fh = spriteImg.height;
-          var drawH = 114, drawW = (fw / fh) * drawH, maxX = W - drawW - 14;
+          // 保持 SIUBO.png 原始比例，只按卡片高度做安全縮放（唔會超出框）
+          var maxH = H - 24;
+          var scale = Math.min(1, maxH / fh);
+          var drawW = fw * scale;
+          var drawH = fh * scale;
+          var maxX = W - drawW - 14;
           if (m.speed > 0) {
             catX += catDir * m.speed;
             if (catX >= maxX) { catX = maxX; catDir = -1; }
             if (catX <= 14) { catX = 14; catDir = 1; }
           }
-          var flyY = 10 + Math.sin(tick * 0.09) * 4 + ((m.frame === 3) ? (-Math.abs(Math.sin(tick * 0.14)) * 4) : 0);
+          var baseY = Math.max(12, (H - drawH) * 0.58);
+          var flyY = baseY + Math.sin(tick * 0.09) * 3 + ((m.frame === 3) ? (-Math.abs(Math.sin(tick * 0.14)) * 3) : 0);
           pxCtx.save();
           if (catDir === -1) {
             pxCtx.translate(catX + drawW, flyY);
@@ -805,4 +811,3 @@
   </script>
 </body>
 </html>
-
