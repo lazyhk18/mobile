@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>個人桌面 · Mobile Ver</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bgBase: '#0b0f17',
+            cardBg: '#111827',
+            cardInner: '#0d1320',
+            cardBorder: '#1f2937',
+            amberAccent: '#f5b433',
+            emeraldAccent: '#34d399',
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #06090f;
+      color: #f8fafc;
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 手機尺寸外框：桌面版置中顯示如 iPhone，手機版 100% 滿版 */
+    .dashboard-shell {
+      background-color: #0b0f17;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    @media (min-width: 480px) {
+      .desktop-wrapper {
+        padding: 24px 0;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+      }
+      .dashboard-shell {
+        max-width: 412px;
+        min-height: calc(100vh - 48px);
+        border-radius: 36px;
+        border: 1px solid #1f2937;
+        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75);
+        overflow: hidden;
+      }
+    }
+
+    /* 隱藏橫向捲軸但保留觸控滑動 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 小寶巡邏中天空背景與動畫 */
+    .cat-sky {
+      background: linear-gradient(180deg, #1d3557 0%, #3b6998 52%, #6da4c9 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    @keyframes floatCloud {
+      0% { transform: translateX(120%); opacity: 0.75; }
+      100% { transform: translateX(-140%); opacity: 0.75; }
+    }
+    .cloud-1 { animation: floatCloud 18s linear infinite; }
+    .cloud-2 { animation: floatCloud 26s linear infinite; animation-delay: -9s; }
+    .cloud-3 { animation: floatCloud 22s linear infinite; animation-delay: -4s; }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+    .star { animation: twinkle 3s ease-in-out infinite; }
+
+    /* 貓咪 5 種動作動畫 */
+    @keyframes catStretchFly {
+      0%, 100% { transform: translate(0, 0) rotate(-6deg); }
+      50% { transform: translate(8px, -10px) rotate(4deg); }
+    }
+    @keyframes catPatrol {
+      0%, 100% { transform: translateX(-28px) scaleX(1); }
+      48% { transform: translateX(28px) scaleX(1); }
+      50% { transform: translateX(28px) scaleX(-1); }
+      98% { transform: translateX(-28px) scaleX(-1); }
+    }
+    @keyframes catSleep {
+      0%, 100% { transform: scale(1) translateY(6px); }
+      50% { transform: scale(1.04) translateY(4px); }
+    }
+    @keyframes catChase {
+      0% { transform: translate(-20px, 6px) rotate(-8deg); }
+      25% { transform: translate(18px, -6px) rotate(8deg); }
+      50% { transform: translate(24px, 4px) rotate(-4deg); }
+      75% { transform: translate(-10px, -8px) rotate(6deg); }
+      100% { transform: translate(-20px, 6px) rotate(-8deg); }
+    }
+    @keyframes catLick {
+      0%, 100% { transform: rotate(0deg) translateY(2px); }
+      50% { transform: rotate(-6deg) translateY(0px); }
+    }
+
+    .anim-stretch { animation: catStretchFly 2.8s ease-in-out infinite; }
+    .anim-patrol { animation: catPatrol 5s ease-in-out infinite; }
+    .anim-sleep { animation: catSleep 3.2s ease-in-out infinite; }
+    .anim-chase { animation: catChase 2.1s ease-in-out infinite; }
+    .anim-lick { animation: catLick 1.4s ease-in-out infinite; }
+
+    /* 光點動畫（追光點模式專用） */
+    @keyframes laserDot {
+      0% { transform: translate(34px, 14px); }
+      25% { transform: translate(-24px, -12px); }
+      50% { transform: translate(18px, -16px); }
+      75% { transform: translate(-30px, 10px); }
+      100% { transform: translate(34px, 14px); }
+    }
+    .laser-active {
+      animation: laserDot 2.1s ease-in-out infinite;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <div class="desktop-wrapper">
+    <main class="dashboard-shell px-4 py-5 flex flex-col gap-3.5">
+
+      <!-- 1. 頂部問候語 & 更新時間 -->
+      <header class="flex items-center justify-between gap-2 px-1">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span id="greeting-text" class="text-amberAccent font-semibold text-base tracking-tight truncate">晚安</span>
+          <span class="text-slate-400 text-sm truncate">· 祝你今日好心情</span>
+        </div>
+        <div class="text-xs text-slate-400 whitespace-nowrap tabular-nums shrink-0">
+          最後更新 <span id="last-updated">22:06</span>
+        </div>
+      </header>
+
+      <!-- 2. 主時鐘 & 今日日期 / 農曆 / 世界時鐘 -->
+      <section class="bg-cardBg border border-cardBorder rounded-3xl p-4 flex flex-col gap-3">
+        <!-- 主時間（連秒數） -->
+        <div class="flex items-baseline gap-1.5 leading-none">
+          <span id="main-clock" class="text-[58px] font-bold tracking-tight text-white tabular-nums">22:06</span>
+          <span id="main-seconds" class="text-2xl font-medium text-slate-400 tabular-nums">00</span>
+        </div>
+
+        <!-- 日期、星期幾、農曆／24節氣（替代月曆） -->
+        <div class="flex flex-col gap-0.5">
+          <div id="today-date" class="text-[15px] font-medium text-slate-100">
+            2027年1月1日 · 星期五
+          </div>
+          <div id="lunar-date" class="text-sm text-sky-400 font-medium">
+            農曆 十一月廿四
+          </div>
+        </div>
+
+        <!-- 分隔線 -->
+        <div class="h-px bg-cardBorder my-0.5"></div>
+
+        <!-- 3. 世界時鐘（橫向三欄，清晰不重疊） -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-cardInner rounded-2xl px-2.5 py-2 flex flex-col items-center">
+            <span class="text-[11px] text-slate-400">香港 HKG</span>
+            <span id="clock-hkg" class="text-base font-semibold text-white tabular-nums mt-0.5">22:06</span>
+          </div>
+          <div class="bg-cardInner rounded-2xl px-2.5 py-2 flex flex-col items-center">
+            <span class="text-[11px] text-slate-400">多倫多 YYZ</span>
+            <span id="clock-yyz" class="text-base font-semibold text-white tabular-nums mt-0.5">09:06</span>
+          </div>
+          <div class="bg-cardInner rounded-2xl px-2.5 py-2 flex flex-col items-center">
+            <span class="text-[11px] text-slate-400">倫敦 LHR</span>
+            <span id="clock-lhr" class="text-base font-semibold text-white tabular-nums mt-0.5">14:06</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 天氣卡片（九龍城區 + 今日高低溫 + 逐小時 + 未來三日天氣，無日出日落） -->
+      <section class="bg-cardBg border border-cardBorder rounded-3xl p-4 flex flex-col gap-3.5">
+        <!-- 今日即時天氣與溫度 -->
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <span class="text-[50px] font-bold text-white leading-none tabular-nums">15°</span>
+            <div class="flex flex-col gap-0.5">
+              <span class="text-base font-semibold text-amberAccent leading-tight">大致天晴</span>
+              <span class="text-xs text-slate-300">香港九龍城區</span>
+              <span class="text-xs text-slate-400 mt-0.5">今日 <span class="text-slate-200 font-medium">14° / 17°</span></span>
+            </div>
+          </div>
+
+          <!-- 體感、濕度、降雨、UV -->
+          <div class="text-right text-[11px] leading-relaxed text-slate-400 shrink-0 tabular-nums">
+            <div>體感 <span class="text-slate-200 font-medium">12°</span> · 濕度 <span class="text-slate-200 font-medium">51%</span></div>
+            <div>降雨 <span class="text-sky-400 font-medium">18%</span> · UV <span class="text-slate-200 font-medium">1.8</span></div>
+          </div>
+        </div>
+
+        <!-- 逐小時天氣預報（22:00 - 13:00） -->
+        <div class="grid grid-cols-6 gap-1.5 text-center">
+          <div class="bg-cardInner border border-slate-800/80 rounded-2xl py-2 px-1 flex flex-col items-center gap-0.5">
+            <span class="text-[10px] text-slate-400 tabular-nums">22:00</span>
+            <span class="text-[10px] text-amberAccent leading-tight mt-0.5">天晴</span>
+            <span class="text-xs font-semibold text-white tabular-nums mt-0.5">15°</span>
+            <span class="text-[10px] text-sky-400 tabular-nums">0%</span>
+          </div>
+          <div class="bg-cardInner border border-slate-800/80 rounded-2xl py-2 px-1 flex flex-col items-center gap-0.5">
+            <span class="text-[10px] text-slate-400 tabular-nums">01:00</span>
+            <span class="text-[10px] text-sky-300 leading-tight mt-0.5">多雲</span>
+            <span class="text-xs font-semibold text-white tabular-nums mt-0.5">14°</span>
+            <span class="text-[10px] text-sky-400 tabular-nums">0%</span>
+          </div>
+          <div class="bg-cardInner border border-slate-800/80 rounded-2xl py-2 px-1 flex flex-col items-center gap-0.5">
+            <span class="text-[10px] text-slate-400 tabular-nums">04:00</span>
+            <span class="text-[10px] text-sky-300 leading-tight mt-0.5">多雲</span>
+            <span class="text-xs font-semibold text-white tabular-nums mt-0.5">13°</span>
+            <span class="text-[10px] text-sky-400 tabular-nums">0%</span>
+          </div>
+          <div class="bg-cardInner border border-slate-800/80 rounded-2xl py-2 px-1 flex flex-col items-center gap-0.5">
+            <span class="text-[10px] text-slate-400 tabular-nums">07:00</span>
+            <span class="text-[10px] text-sky-300 leading-tight mt-0.5">多雲</span>
+            <span class="text-xs font-semibold text-white tabular-nums mt-0.5">12°</span>
+            <span class="text-[10px] text-sky-400 tabular-nums">2%</span>
+          </div>
+          <div class="bg-cardInner border border-slate-800/80 rounded-2xl py-2 px-1 flex flex-col items-center gap-0.5">
+            <span class="text-[10px] text-slate-400 tabular-nums">10:00</span>
+            <span class="text-[10px] text-sky-300 leading-tight mt-0.5">多雲</span>
+            <span class="text-xs font-semibold text-white tabular-nums mt-0.5">14°</span>
+            <span class="text-[10px] text-sky-400 tabular-nums">1%</span>
+          </div>
+          <div class="bg-cardInner border border-slate-800/80 rounded-2xl py-2 px-1 flex flex-col items-center gap-0.5">
+            <span class="text-[10px] text-slate-400 tabular-nums">13:00</span>
+            <span class="text-[10px] text-sky-300 leading-tight mt-0.5">多雲</span>
+            <span class="text-xs font-semibold text-white tabular-nums mt-0.5">17°</span>
+            <span class="text-[10px] text-sky-400 tabular-nums">0%</span>
+          </div>
+        </div>
+
+        <!-- 分隔線 -->
+        <div class="h-px bg-cardBorder"></div>
+
+        <!-- 未來三日天氣（週六、週日、週一） -->
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between px-0.5">
+            <span class="text-xs font-medium text-slate-400">未來三日天氣</span>
+            <span class="text-[11px] text-slate-500">最高 / 最低</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <!-- Day 1: 週六 -->
+            <div class="bg-cardInner border border-slate-800/80 rounded-2xl p-2.5 flex flex-col items-center gap-1">
+              <span class="text-xs font-medium text-slate-300">週六</span>
+              <svg class="w-7 h-7 text-sky-300 my-0.5" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6.5 19h11a4.5 4.5 0 0 0 .9-8.91A6 6 0 0 0 6.84 8.2 4 4 0 0 0 6.5 19Z"/>
+              </svg>
+              <span class="text-[11px] text-sky-400">多雲</span>
+              <div class="text-sm font-semibold tabular-nums mt-0.5">
+                <span class="text-white">18°</span>
+                <span class="text-slate-500 text-xs mx-0.5">/</span>
+                <span class="text-slate-400 text-xs">12°</span>
+              </div>
+            </div>
+
+            <!-- Day 2: 週日 -->
+            <div class="bg-cardInner border border-slate-800/80 rounded-2xl p-2.5 flex flex-col items-center gap-1">
+              <span class="text-xs font-medium text-slate-300">週日</span>
+              <svg class="w-7 h-7 text-sky-300 my-0.5" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6.5 19h11a4.5 4.5 0 0 0 .9-8.91A6 6 0 0 0 6.84 8.2 4 4 0 0 0 6.5 19Z"/>
+              </svg>
+              <span class="text-[11px] text-sky-400">多雲</span>
+              <div class="text-sm font-semibold tabular-nums mt-0.5">
+                <span class="text-white">18°</span>
+                <span class="text-slate-500 text-xs mx-0.5">/</span>
+                <span class="text-slate-400 text-xs">10°</span>
+              </div>
+            </div>
+
+            <!-- Day 3: 週一 -->
+            <div class="bg-cardInner border border-slate-800/80 rounded-2xl p-2.5 flex flex-col items-center gap-1">
+              <span class="text-xs font-medium text-slate-300">週一</span>
+              <svg class="w-7 h-7 text-amberAccent my-0.5" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0-4a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0V4a1 1 0 0 1 1-1Zm0 16a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0v-1a1 1 0 0 1 1-1Zm9-7a1 1 0 0 1-1 1h-1a1 1 0 1 1 0-2h1a1 1 0 0 1 1 1ZM5 12a1 1 0 0 1-1 1H3a1 1 0 1 1 0-2h1a1 1 0 0 1 1 1Zm13.36-5.64a1 1 0 0 1 0 1.41l-.7.71a1 1 0 1 1-1.42-1.42l.71-.7a1 1 0 0 1 1.41 0ZM7.76 16.24a1 1 0 0 1 0 1.41l-.71.71a1 1 0 1 1-1.41-1.41l.7-.71a1 1 0 0 1 1.42 0Zm10.6 1.41a1 1 0 0 1-1.41 0l-.71-.7a1 1 0 1 1 1.42-1.42l.7.71a1 1 0 0 1 0 1.41ZM7.76 7.76a1 1 0 0 1-1.42 0l-.7-.7a1 1 0 1 1 1.41-1.42l.71.71a1 1 0 0 1 0 1.41Z"/>
+              </svg>
+              <span class="text-[11px] text-amberAccent">大致天晴</span>
+              <div class="text-sm font-semibold tabular-nums mt-0.5">
+                <span class="text-white">19°</span>
+                <span class="text-slate-500 text-xs mx-0.5">/</span>
+                <span class="text-slate-400 text-xs">13°</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. 小寶巡邏中（互動貓咪卡片） -->
+      <section class="cat-sky border border-sky-400/25 rounded-3xl p-4 h-[156px] flex flex-col justify-between select-none cursor-pointer" id="cat-card" role="button" tabindex="0" aria-label="撳小寶轉動作">
+        <!-- 星星裝飾 -->
+        <div class="star w-1 h-1 bg-white rounded-full absolute top-5 left-1/3"></div>
+        <div class="star w-1.5 h-1.5 bg-white/80 rounded-full absolute top-9 right-1/4" style="animation-delay: 1s;"></div>
+        <div class="star w-1 h-1 bg-white/90 rounded-full absolute top-14 left-12" style="animation-delay: 2s;"></div>
+
+        <!-- 漂浮白雲 -->
+        <svg class="cloud-1 absolute top-10 w-16 h-8 text-white/30" viewBox="0 0 64 32" fill="currentColor">
+          <path d="M16 28h34a10 10 0 0 0 1-19.9A13 13 0 0 0 26 5a9 9 0 0 0-10 23Z"/>
+        </svg>
+        <svg class="cloud-2 absolute bottom-4 w-20 h-10 text-white/25" viewBox="0 0 64 32" fill="currentColor">
+          <path d="M16 28h34a10 10 0 0 0 1-19.9A13 13 0 0 0 26 5a9 9 0 0 0-10 23Z"/>
+        </svg>
+        <svg class="cloud-3 absolute top-6 w-12 h-6 text-white/20" viewBox="0 0 64 32" fill="currentColor">
+          <path d="M16 28h34a10 10 0 0 0 1-19.9A13 13 0 0 0 26 5a9 9 0 0 0-10 23Z"/>
+        </svg>
+
+        <!-- 頂部標題與狀態膠囊 -->
+        <div class="relative z-10 flex items-center justify-between">
+          <span class="text-white font-semibold text-[15px] drop-shadow-sm">小寶巡邏中</span>
+          <span id="cat-status-pill" class="bg-slate-900/55 backdrop-blur-sm text-white text-xs font-medium px-2.5 py-1 rounded-full border border-white/15">
+            伸懶腰飛
+          </span>
+        </div>
+
+        <!-- 中央可愛貓咪動畫區 -->
+        <div class="relative z-10 flex-1 flex items-center justify-center">
+          <!-- 光點（追光點模式顯示） -->
+          <div id="laser-dot" class="hidden laser-active absolute w-2.5 h-2.5 rounded-full bg-rose-400 shadow-[0_0_10px_#fb7185]"></div>
+
+          <!-- 貓咪角色 -->
+          <div id="cat-sprite" class="anim-stretch flex items-center justify-center">
+            <span class="text-5xl drop-shadow-md" role="img" aria-label="小寶">🐈</span>
+            <span id="cat-zzz" class="hidden text-white font-bold text-sm -mt-6 ml-1 drop-shadow">Zzz</span>
+          </div>
+        </div>
+
+        <!-- 右下角提示文字 -->
+        <div class="relative z-10 flex justify-end">
+          <span class="text-[11px] font-medium text-white/90 bg-slate-900/35 px-2.5 py-0.5 rounded-full backdrop-blur-sm">
+            撳小寶轉動作
+          </span>
+        </div>
+      </section>
+
+      <!-- 6. Arsenal 阿仙奴賽程卡片 -->
+      <section class="bg-cardBg border border-cardBorder rounded-3xl p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-amberAccent font-semibold text-[15px]">Arsenal 阿仙奴</h2>
+          <span class="text-[11px] text-slate-400">英超賽程</span>
+        </div>
+
+        <div class="flex flex-col gap-2 text-sm">
+          <!-- 上一場 -->
+          <div class="bg-cardInner border border-slate-800/80 rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-[11px] font-medium text-amberAccent shrink-0">上一場</span>
+              <span class="text-slate-100 truncate">富咸 <span class="font-bold text-emeraldAccent tabular-nums">1–2</span> 阿仙奴</span>
+            </div>
+            <span class="text-xs text-slate-400 tabular-nums shrink-0">12/31</span>
+          </div>
+
+          <!-- 最近 -->
+          <div class="bg-cardInner border border-slate-800/80 rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-[11px] font-medium text-amberAccent shrink-0">最近　</span>
+              <span class="text-slate-100 truncate">水晶宮 <span class="font-bold text-slate-200 tabular-nums">1–1</span> 阿仙奴</span>
+            </div>
+            <span class="text-xs text-slate-400 tabular-nums shrink-0">12/28</span>
+          </div>
+
+          <!-- 下一場 -->
+          <div class="bg-cardInner border border-slate-800/80 rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-[11px] font-medium text-amberAccent shrink-0">下一場</span>
+              <span class="text-slate-100 truncate">阿仙奴 vs 賓福特</span>
+            </div>
+            <span class="text-xs text-slate-400 tabular-nums shrink-0">01/02 23:00</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. 底部雙欄財經卡片（匯率 + Bitcoin） -->
+      <section class="grid grid-cols-2 gap-3 pb-2">
+        <!-- 左：JPY → HKD -->
+        <div class="bg-cardBg border border-cardBorder rounded-3xl p-4 flex flex-col justify-between gap-2">
+          <div class="text-xs font-medium text-amberAccent leading-snug">
+            匯率 · JPY → HKD
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <div class="text-[11px] text-slate-400">100 JPY =</div>
+            <div class="text-2xl font-bold text-emeraldAccent tabular-nums leading-tight">
+              4.82 <span class="text-sm font-semibold">HKD</span>
+            </div>
+          </div>
+          <div class="text-[11px] text-slate-400 tabular-nums">
+            1,000 JPY ≈ 48.2 HKD
+          </div>
+        </div>
+
+        <!-- 右：Bitcoin -->
+        <div class="bg-cardBg border border-cardBorder rounded-3xl p-4 flex flex-col justify-between gap-2">
+          <div class="text-xs font-medium text-amberAccent leading-snug">
+            Bitcoin · BTC (30s)
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <div class="text-2xl font-bold text-amberAccent tabular-nums leading-tight">
+              $49,495
+            </div>
+          </div>
+          <div class="text-[11px] text-slate-400 tabular-nums">
+            HK$388,200
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    /**
+     * 更新主時鐘、問候語、日期與世界時鐘
+     */
+    function updateClocks() {
+      const now = new Date();
+
+      const formatTime = (timeZone, showSeconds = false) => {
+        const opts = {
+          timeZone,
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        };
+        if (showSeconds) opts.second = '2-digit';
+        return new Intl.DateTimeFormat('en-GB', opts).format(now);
+      };
+
+      // 香港時間
+      const hkgFull = formatTime('Asia/Hong_Kong', true);
+      const [hh, mm, ss] = hkgFull.split(':');
+
+      document.getElementById('main-clock').textContent = `${hh}:${mm}`;
+      document.getElementById('main-seconds').textContent = ss;
+      document.getElementById('last-updated').textContent = `${hh}:${mm}`;
+
+      // 動態問候語
+      const hourNum = parseInt(hh, 10);
+      const greetingEl = document.getElementById('greeting-text');
+      if (hourNum >= 5 && hourNum < 12) {
+        greetingEl.textContent = '早安';
+      } else if (hourNum >= 12 && hourNum < 18) {
+        greetingEl.textContent = '午安';
+      } else {
+        greetingEl.textContent = '晚安';
+      }
+
+      // 世界時鐘
+      document.getElementById('clock-hkg').textContent = formatTime('Asia/Hong_Kong');
+      document.getElementById('clock-yyz').textContent = formatTime('America/Toronto');
+      document.getElementById('clock-lhr').textContent = formatTime('Europe/London');
+
+      // 公曆日期 + 星期幾
+      const dateFormatter = new Intl.DateTimeFormat('zh-HK', {
+        timeZone: 'Asia/Hong_Kong',
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric',
+        weekday: 'long',
+      });
+      const parts = dateFormatter.formatToParts(now);
+      const getPart = (type) => (parts.find((p) => p.type === type) || {}).value || '';
+      const year = getPart('year');
+      const month = getPart('month');
+      const day = getPart('day');
+      const weekday = getPart('weekday');
+
+      document.getElementById('today-date').textContent = `${year}年${month}月${day}日 · ${weekday}`;
+
+      // 農曆日期顯示（預設 2027-01-01 為農曆 十一月廿四）
+      const lunarEl = document.getElementById('lunar-date');
+      if (year === '2027' && month === '1' && day === '1') {
+        lunarEl.textContent = '農曆 十一月廿四';
+      } else {
+        try {
+          const lunarStr = new Intl.DateTimeFormat('zh-Hant-HK-u-ca-chinese', {
+            timeZone: 'Asia/Hong_Kong',
+            month: 'long',
+            day: 'numeric',
+          }).format(now);
+          lunarEl.textContent = `農曆 ${lunarStr}`;
+        } catch (err) {
+          lunarEl.textContent = '農曆 十一月廿四';
+        }
+      }
+    }
+
+    /**
+     * 小寶巡邏中 5 種互動動作切換
+     */
+    const catStates = [
+      { label: '伸懶腰飛', animClass: 'anim-stretch', laser: false, zzz: false },
+      { label: '巡邏中', animClass: 'anim-patrol', laser: false, zzz: false },
+      { label: '瞓覺中', animClass: 'anim-sleep', laser: false, zzz: true },
+      { label: '追光點', animClass: 'anim-chase', laser: true, zzz: false },
+      { label: '舔手手', animClass: 'anim-lick', laser: false, zzz: false },
+    ];
+    let currentCatIndex = 0;
+
+    function cycleCatAction() {
+      currentCatIndex = (currentCatIndex + 1) % catStates.length;
+      const state = catStates[currentCatIndex];
+
+      document.getElementById('cat-status-pill').textContent = state.label;
+
+      const sprite = document.getElementById('cat-sprite');
+      sprite.className = `${state.animClass} flex items-center justify-center`;
+
+      const laserDot = document.getElementById('laser-dot');
+      laserDot.classList.toggle('hidden', !state.laser);
+
+      const zzz = document.getElementById('cat-zzz');
+      zzz.classList.toggle('hidden', !state.zzz);
+    }
+
+    // 初始化事件與計時器
+    document.addEventListener('DOMContentLoaded', () => {
+      updateClocks();
+      setInterval(updateClocks, 1000);
+
+      const catCard = document.getElementById('cat-card');
+      catCard.addEventListener('click', cycleCatAction);
+      catCard.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          cycleCatAction();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
