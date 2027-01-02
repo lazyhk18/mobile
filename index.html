@@ -107,19 +107,21 @@
 
     .audio-card { padding: 12px 14px; }
     .audio-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
-    .audio-status { font-size: 12.5px; color: #93c5fd; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .audio-controls { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .audio-status { font-size: 12px; color: #93c5fd; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .audio-controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .audio-btn {
       background-color: rgba(255,255,255,0.1);
       color: #f3f4f6;
       border: 1px solid rgba(255,255,255,0.14);
       border-radius: 10px;
-      font-size: 11px;
-      padding: 8px 4px;
+      font-size: 11.5px;
+      padding: 8px 6px;
       cursor: pointer;
       text-align: center;
     }
     .audio-btn.active { background-color: #f59e0b; color: #0b0e14; font-weight: 700; border-color: #f59e0b; }
+    .audio-btn.stop-btn { grid-column: 1 / -1; background-color: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.35); color: #fecaca; }
+    .audio-btn.stop-btn.active { background-color: #ef4444; color: #ffffff; border-color: #ef4444; }
 
     .cat-card {
       position: relative;
@@ -231,11 +233,13 @@
         <div class="audio-status" id="audio-status">點播：已停止</div>
       </div>
       <div class="audio-controls">
-        <button type="button" class="audio-btn" id="btn-pop">歐美流行</button>
-        <button type="button" class="audio-btn" id="btn-cpop">華語流行</button>
-        <button type="button" class="audio-btn" id="btn-rthk1">RTHK 1</button>
-        <button type="button" class="audio-btn" id="btn-rthk2">RTHK 2</button>
-        <button type="button" class="audio-btn" id="btn-stop">停</button>
+        <button type="button" class="audio-btn" id="btn-pop">歐美</button>
+        <button type="button" class="audio-btn" id="btn-cpop">華語</button>
+        <button type="button" class="audio-btn" id="btn-jpop">J-Pop</button>
+        <button type="button" class="audio-btn" id="btn-kpop">K-Pop</button>
+        <button type="button" class="audio-btn" id="btn-rthk1">RTHK1</button>
+        <button type="button" class="audio-btn" id="btn-rthk2">RTHK2</button>
+        <button type="button" class="audio-btn stop-btn" id="btn-stop">停止播放</button>
       </div>
     </div>
 
@@ -606,23 +610,32 @@
         } catch (e) {}
       }
 
-      // 音樂與收音機：歐美流行 / 華語流行 / RTHK 1 / RTHK 2
+      // 音樂與收音機：歐美 / 華語 / J-Pop / K-Pop / RTHK1 / RTHK2
+      var AUDIO_STREAMS = {
+        pop:   { name: '歐美',  urls: ['https://streams.ilovemusic.de/iloveradio1.mp3'] },
+        cpop:  { name: '華語',  urls: ['https://antares.dribbcast.com/proxy/cpop?mp=/s'] },
+        jpop:  { name: 'J-Pop', urls: ['https://kathy.torontocast.com:3060/;'] },
+        kpop:  { name: 'K-Pop', urls: ['https://listen.moe/kpop/stream'], dynamic: 'kpop' },
+        rthk1: { name: 'RTHK1', urls: ['https://rthkaudio1-lh.akamaihd.net/i/radio1_1@355864/master.m3u8'] },
+        rthk2: { name: 'RTHK2', urls: ['https://rthkaudio2-lh.akamaihd.net/i/radio2_1@355865/master.m3u8'] }
+      };
+
       var audioEl = document.getElementById('radio-player');
       var audioStatus = document.getElementById('audio-status');
       var btnPop = document.getElementById('btn-pop');
       var btnCpop = document.getElementById('btn-cpop');
+      var btnJpop = document.getElementById('btn-jpop');
+      var btnKpop = document.getElementById('btn-kpop');
       var btnRthk1 = document.getElementById('btn-rthk1');
       var btnRthk2 = document.getElementById('btn-rthk2');
       var btnStop = document.getElementById('btn-stop');
+
       var currentStreamKey = '';
-      var retriedStream = false;
+      var currentUrlIdx = 0;
+      var retriedCurrentUrl = false;
       var hlsInstance = null;
-      var AUDIO_STREAMS = {
-        pop:   { name: '歐美流行', url: 'https://streams.ilovemusic.de/iloveradio1.mp3' },
-        cpop:  { name: '華語流行', url: 'https://antares.dribbcast.com/proxy/cpop?mp=/s' },
-        rthk1: { name: 'RTHK 1', url: 'https://rthkaudio1-lh.akamaihd.net/i/radio1_1@355864/master.m3u8' },
-        rthk2: { name: 'RTHK 2', url: 'https://rthkaudio2-lh.akamaihd.net/i/radio2_1@355865/master.m3u8' }
-      };
+      var playSession = 0;
+
       function destroyHls() {
         if (hlsInstance) { try { hlsInstance.destroy(); } catch (e) {} hlsInstance = null; }
       }
@@ -631,45 +644,96 @@
         currentStreamKey = key;
         btnPop.className = 'audio-btn' + (key === 'pop' ? ' active' : '');
         btnCpop.className = 'audio-btn' + (key === 'cpop' ? ' active' : '');
+        btnJpop.className = 'audio-btn' + (key === 'jpop' ? ' active' : '');
+        btnKpop.className = 'audio-btn' + (key === 'kpop' ? ' active' : '');
         btnRthk1.className = 'audio-btn' + (key === 'rthk1' ? ' active' : '');
         btnRthk2.className = 'audio-btn' + (key === 'rthk2' ? ' active' : '');
+        btnStop.className = 'audio-btn stop-btn' + (key === '' ? ' active' : '');
       }
-      function playStream(key) {
-        var s = AUDIO_STREAMS[key];
-        if (!s || !audioEl) return;
-        retriedStream = false;
+      function resolveStreamUrls(stream, cb) {
+        if (stream.dynamic === 'kpop') {
+          getJson('https://listen.moe/kpop/api/v2/info', function (data) {
+            var list = stream.urls.slice();
+            if (data && data.streamUrl) list.unshift(data.streamUrl);
+            cb(list);
+          }, function () { cb(stream.urls.slice()); }, 3500);
+          return;
+        }
+        cb(stream.urls.slice());
+      }
+      function tryPlayUrlList(key, urls, idx, session) {
+        if (session !== playSession) return;
+        var stream = AUDIO_STREAMS[key];
+        if (!stream || !urls || idx >= urls.length) {
+          audioStatus.innerHTML = (stream ? stream.name : '串流') + ' 未能載入';
+          return;
+        }
+        currentUrlIdx = idx;
+        retriedCurrentUrl = false;
         destroyHls();
+        var url = urls[idx];
         try {
           audioEl.pause();
           audioEl.removeAttribute('src');
           audioEl.load();
-          audioStatus.innerHTML = '連線中：' + s.name;
-          setAudioState(key);
+          audioStatus.innerHTML = '連線中：' + stream.name;
+
           var nativeHls = audioEl.canPlayType('application/vnd.apple.mpegurl') !== '';
-          if (isHlsUrl(s.url) && !nativeHls && window.Hls && Hls.isSupported()) {
+          if (isHlsUrl(url) && !nativeHls && window.Hls && Hls.isSupported()) {
             hlsInstance = new Hls({ enableWorker: true });
-            hlsInstance.loadSource(s.url);
+            hlsInstance.loadSource(url);
             hlsInstance.attachMedia(audioEl);
             hlsInstance.on(Hls.Events.MANIFEST_PARSED, function () {
+              if (session !== playSession) return;
               var p = audioEl.play();
-              if (p && p.catch) p.catch(function () { audioStatus.innerHTML = s.name + ' 未能播放'; });
+              if (p && p.catch) p.catch(function () { tryPlayUrlList(key, urls, idx + 1, session); });
             });
             hlsInstance.on(Hls.Events.ERROR, function (ev, data) {
-              if (data && data.fatal) audioStatus.innerHTML = s.name + ' 未能載入';
+              if (session !== playSession) return;
+              if (data && data.fatal) tryPlayUrlList(key, urls, idx + 1, session);
             });
             return;
           }
-          audioEl.src = s.url;
+
+          audioEl.src = url;
           var p = audioEl.play();
-          if (p && p.catch) p.catch(function () { audioStatus.innerHTML = s.name + ' 未能播放'; });
-        } catch (e) { audioStatus.innerHTML = '播放失敗'; }
+          if (p && p.catch) {
+            p.catch(function () {
+              if (session !== playSession) return;
+              if (!retriedCurrentUrl) {
+                retriedCurrentUrl = true;
+                try { audioEl.load(); audioEl.play(); } catch (e) { tryPlayUrlList(key, urls, idx + 1, session); }
+              } else {
+                tryPlayUrlList(key, urls, idx + 1, session);
+              }
+            });
+          }
+        } catch (e) {
+          tryPlayUrlList(key, urls, idx + 1, session);
+        }
+      }
+      var activeUrlList = [];
+      function playStream(key) {
+        var s = AUDIO_STREAMS[key];
+        if (!s || !audioEl) return;
+        playSession++;
+        var session = playSession;
+        setAudioState(key);
+        audioStatus.innerHTML = '連線中：' + s.name;
+        resolveStreamUrls(s, function (urls) {
+          if (session !== playSession) return;
+          activeUrlList = urls;
+          tryPlayUrlList(key, activeUrlList, 0, session);
+        });
       }
       btnPop.onclick = function () { playStream('pop'); };
       btnCpop.onclick = function () { playStream('cpop'); };
+      btnJpop.onclick = function () { playStream('jpop'); };
+      btnKpop.onclick = function () { playStream('kpop'); };
       btnRthk1.onclick = function () { playStream('rthk1'); };
       btnRthk2.onclick = function () { playStream('rthk2'); };
       btnStop.onclick = function () {
-        retriedStream = false;
+        playSession++;
         destroyHls();
         try { audioEl.pause(); audioEl.removeAttribute('src'); audioEl.load(); } catch (e) {}
         setAudioState('');
@@ -681,16 +745,16 @@
           audioStatus.innerHTML = '播放：' + label;
         };
         audioEl.onerror = function () {
-          if (hlsInstance) return;
-          var s = currentStreamKey && AUDIO_STREAMS[currentStreamKey];
-          var label = s ? s.name : '串流';
-          if (s && !retriedStream) {
-            retriedStream = true;
-            try { audioEl.load(); var p = audioEl.play(); if (p && p.catch) p.catch(function () {}); return; } catch (e) {}
+          if (hlsInstance || !currentStreamKey) return;
+          var session = playSession;
+          if (!retriedCurrentUrl) {
+            retriedCurrentUrl = true;
+            try { audioEl.load(); audioEl.play(); return; } catch (e) {}
           }
-          audioStatus.innerHTML = label + ' 未能載入';
+          tryPlayUrlList(currentStreamKey, activeUrlList, currentUrlIdx + 1, session);
         };
       }
+      setAudioState('');
 
       // 小寶巡邏中（SIUBO.png 原始比例 + 柔和雲朵背景）
       var pxCanvas = document.getElementById('pixel-cat-canvas');
@@ -774,7 +838,6 @@
           }
           var m = MODES[modeIdx % MODES.length];
           var frames = 5, fw = spriteImg.width / frames, fh = spriteImg.height;
-          // 保持 SIUBO.png 原始比例，只按卡片高度做安全縮放（唔會超出框）
           var maxH = H - 24;
           var scale = Math.min(1, maxH / fh);
           var drawW = fw * scale;
